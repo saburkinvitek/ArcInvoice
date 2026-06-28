@@ -145,3 +145,12 @@ pm2 save
 ```
 
 Use `deploy/nginx.arcinvoice.example.conf` as the nginx starting point. It is prefilled for `arcinvoice.xyz` and `www.arcinvoice.xyz`.
+
+DNS records required before public HTTPS can be issued:
+
+```txt
+arcinvoice.xyz      A      109.206.243.135
+www.arcinvoice.xyz  A      109.206.243.135
+```
+
+After DNS points to the VPS, `deploy/arcinvoice-enable-https.sh` can issue and install the nginx TLS certificate with certbot.
