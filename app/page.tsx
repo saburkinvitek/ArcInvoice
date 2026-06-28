@@ -77,7 +77,7 @@ export default function Home() {
               </span>
               <div>
                 <p className="text-sm font-semibold text-slate-950">ArcInvoice</p>
-                <p className="text-sm text-sky-700">arcinvoice.xyz</p>
+                <p className="text-sm text-sky-700">arcinvoiceapp.xyz</p>
               </div>
             </div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/75 px-3 py-2 text-sm font-semibold text-sky-700 shadow-sm">

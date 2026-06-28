@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DOMAIN="arcinvoice.xyz"
-WWW_DOMAIN="www.arcinvoice.xyz"
+DOMAIN="arcinvoiceapp.xyz"
+WWW_DOMAIN="www.arcinvoiceapp.xyz"
 SERVER_IP="109.206.243.135"
 CRON_FILE="/etc/cron.d/arcinvoice-certbot-bootstrap"
 

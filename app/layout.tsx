@@ -5,7 +5,7 @@ import { DemoActions } from "@/components/DemoActions";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://arcinvoice.xyz"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://arcinvoiceapp.xyz"),
   title: "ArcInvoice",
   description:
     "AI-powered invoice review and USDC payment approval tool for teams building on Arc.",

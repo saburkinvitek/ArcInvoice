@@ -2,7 +2,7 @@
 
 ArcInvoice is an AI-powered invoice review and USDC payment approval tool for teams building on Arc.
 
-Production domain target: `arcinvoice.xyz`.
+Production domain target: `arcinvoiceapp.xyz`.
 
 ## Problem
 
@@ -117,7 +117,7 @@ NEXT_PUBLIC_ARC_RPC_URL=https://rpc.testnet.arc.network
 NEXT_PUBLIC_ARC_EXPLORER_URL=https://testnet.arcscan.app
 NEXT_PUBLIC_USDC_ADDRESS=
 NEXT_PUBLIC_CIRCLE_API_KEY=
-NEXT_PUBLIC_SITE_URL=https://arcinvoice.xyz
+NEXT_PUBLIC_SITE_URL=https://arcinvoiceapp.xyz
 ARCINVOICE_DATA_FILE=.data/arcinvoice-db.json
 PORT=3020
 HOSTNAME=127.0.0.1
@@ -144,13 +144,13 @@ pm2 start ecosystem.config.cjs
 pm2 save
 ```
 
-Use `deploy/nginx.arcinvoice.example.conf` as the nginx starting point. It is prefilled for `arcinvoice.xyz` and `www.arcinvoice.xyz`.
+Use `deploy/nginx.arcinvoice.example.conf` as the nginx starting point. It is prefilled for `arcinvoiceapp.xyz` and `www.arcinvoiceapp.xyz`.
 
 DNS records required before public HTTPS can be issued:
 
 ```txt
-arcinvoice.xyz      A      109.206.243.135
-www.arcinvoice.xyz  A      109.206.243.135
+arcinvoiceapp.xyz      A      109.206.243.135
+www.arcinvoiceapp.xyz  A      109.206.243.135
 ```
 
 After DNS points to the VPS, `deploy/arcinvoice-enable-https.sh` can issue and install the nginx TLS certificate with certbot.
