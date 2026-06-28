@@ -1,0 +1,71 @@
+export type InvoiceStatus =
+  | "PENDING_REVIEW"
+  | "NEEDS_INFO"
+  | "APPROVED"
+  | "REJECTED"
+  | "PAID";
+
+export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
+
+export type InvoiceRecommendation = "APPROVE" | "REQUEST_INFO" | "REJECT";
+
+export type InvoiceReview = {
+  summary: string;
+  completenessCheck: string[];
+  walletRiskNotes: string[];
+  missingInformation: string[];
+  approvalRisks: string[];
+  recommendationReason: string;
+  confidenceScore: number;
+};
+
+export type Invoice = {
+  id: string;
+  vendorName: string;
+  vendorEmail?: string;
+  serviceDescription: string;
+  amountUSDC: number;
+  recipientWallet: string;
+  network: string;
+  invoiceNote: string;
+  dueDate: string;
+  supportingLink?: string;
+  status: InvoiceStatus;
+  riskLevel: RiskLevel;
+  recommendation: InvoiceRecommendation;
+  review: InvoiceReview;
+  txHash?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type InvoiceInput = {
+  vendorName: string;
+  vendorEmail?: string;
+  serviceDescription: string;
+  amountUSDC: number;
+  recipientWallet: string;
+  network: string;
+  invoiceNote: string;
+  dueDate: string;
+  supportingLink?: string;
+};
+
+export type PaymentReceipt = {
+  id: string;
+  invoiceId: string;
+  vendorName: string;
+  amountUSDC: number;
+  txHash: string;
+  explorerUrl: string;
+  createdAt: string;
+};
+
+export type VendorProfile = {
+  vendorName: string;
+  totalInvoices: number;
+  totalPaid: number;
+  riskLevel: RiskLevel;
+  paymentHistory: Invoice[];
+  lastWalletUsed: string;
+};
