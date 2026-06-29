@@ -41,6 +41,7 @@ const navItems = [
   { href: "/invoices", label: "Invoices" },
   { href: "/vendors", label: "Vendors" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/admin", label: "Admin" },
 ];
 
 export default function RootLayout({

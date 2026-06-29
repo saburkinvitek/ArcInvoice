@@ -14,6 +14,8 @@ import type {
 const INVOICES_KEY = "arcinvoice.invoices.v1";
 const RECEIPTS_KEY = "arcinvoice.receipts.v1";
 
+class ProtectedActionError extends Error {}
+
 export async function loadInvoices() {
   try {
     const response = await fetch("/api/invoices", { cache: "no-store" });
@@ -66,7 +68,12 @@ export async function updateInvoiceStatus(id: string, status: InvoiceStatus) {
       body: JSON.stringify({ status }),
     });
 
-    if (!response.ok) throw new Error("Failed to update invoice.");
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 503) {
+        throw new ProtectedActionError("Admin login required.");
+      }
+      throw new Error("Failed to update invoice.");
+    }
     const data = await response.json() as { invoice: Invoice };
     saveLocalInvoices(
       loadLocalInvoices().map((invoice) =>
@@ -74,7 +81,11 @@ export async function updateInvoiceStatus(id: string, status: InvoiceStatus) {
       ),
     );
     return data.invoice;
-  } catch {
+  } catch (error) {
+    if (error instanceof ProtectedActionError) {
+      throw error;
+    }
+
     return updateLocalInvoiceStatus(id, status);
   }
 }
@@ -101,7 +112,12 @@ export async function settleInvoice(
       }),
     });
 
-    if (!response.ok) throw new Error("Failed to settle invoice.");
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 503) {
+        throw new ProtectedActionError("Admin login required.");
+      }
+      throw new Error("Failed to settle invoice.");
+    }
     const data = await response.json() as { invoice: Invoice };
     saveLocalInvoices(
       loadLocalInvoices().map((invoice) =>
@@ -109,7 +125,11 @@ export async function settleInvoice(
       ),
     );
     return data.invoice;
-  } catch {
+  } catch (error) {
+    if (error instanceof ProtectedActionError) {
+      throw error;
+    }
+
     return settleLocalInvoice(id, settlement);
   }
 }

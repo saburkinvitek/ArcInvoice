@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -30,6 +31,8 @@ export function PaymentDecisionPanel({
 }) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [settlementMessage, setSettlementMessage] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminLoaded, setAdminLoaded] = useState(false);
   const { address, chainId, isConnected } = useAccount();
   const publicClient = usePublicClient({ chainId: arcTestnet.id });
   const { writeContractAsync, isPending: isWriting } = useWriteContract();
@@ -39,15 +42,42 @@ export function PaymentDecisionPanel({
     invoice.status === "APPROVED" &&
     isConnected &&
     isArcNetwork &&
+    isAdmin &&
     hasUsdcContract &&
     isAddress(invoice.recipientWallet);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((response) => response.json() as Promise<{ admin: boolean }>)
+      .then((data) => {
+        if (active) setIsAdmin(data.admin);
+      })
+      .catch(() => {
+        if (active) setIsAdmin(false);
+      })
+      .finally(() => {
+        if (active) setAdminLoaded(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const makeDecision = async (status: InvoiceStatus) => {
     setIsUpdating(true);
     setSettlementMessage("");
-    const updated = await updateInvoiceStatus(invoice.id, status);
-    if (updated) onChange(updated);
-    setIsUpdating(false);
+
+    try {
+      const updated = await updateInvoiceStatus(invoice.id, status);
+      if (updated) onChange(updated);
+    } catch (error) {
+      setSettlementMessage(getSettlementErrorMessage(error));
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const settleWithUsdc = async () => {
@@ -140,12 +170,24 @@ export function PaymentDecisionPanel({
           </div>
         </div>
 
+        {!isAdmin && adminLoaded ? (
+          <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+            <span>Admin login is required for payment decisions and settlement.</span>
+            <Link
+              href="/admin"
+              className="inline-flex min-h-9 items-center justify-center rounded-md border border-amber-200 bg-white px-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+            >
+              Open admin
+            </Link>
+          </div>
+        ) : null}
+
         <div className="grid gap-3 sm:grid-cols-2">
           <Button
             variant="success"
             onClick={() => makeDecision("APPROVED")}
             className="justify-start"
-            disabled={isUpdating}
+            disabled={isUpdating || !isAdmin}
           >
             <CheckCircle2 size={18} aria-hidden />
             Approve payment
@@ -154,7 +196,7 @@ export function PaymentDecisionPanel({
             variant="secondary"
             onClick={() => makeDecision("NEEDS_INFO")}
             className="justify-start"
-            disabled={isUpdating}
+            disabled={isUpdating || !isAdmin}
           >
             <HelpCircle size={18} aria-hidden />
             Request more info
@@ -163,7 +205,7 @@ export function PaymentDecisionPanel({
             variant="danger"
             onClick={() => makeDecision("REJECTED")}
             className="justify-start"
-            disabled={isUpdating}
+            disabled={isUpdating || !isAdmin}
           >
             <XCircle size={18} aria-hidden />
             Reject payment
@@ -195,6 +237,7 @@ export function PaymentDecisionPanel({
           </div>
           <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-2">
             <CheckItem active={invoice.status === "APPROVED"} label="Invoice approved" />
+            <CheckItem active={isAdmin} label="Admin session active" />
             <CheckItem active={isConnected} label="Wallet connected" />
             <CheckItem active={isArcNetwork} label="Arc Testnet selected" />
             <CheckItem active={hasUsdcContract} label="USDC contract configured" />
@@ -212,7 +255,7 @@ export function PaymentDecisionPanel({
             variant="secondary"
             onClick={() => makeDecision("PENDING_REVIEW")}
             className="justify-start"
-            disabled={isUpdating}
+            disabled={isUpdating || !isAdmin}
           >
             <ReceiptText size={18} aria-hidden />
             Reopen review
@@ -250,6 +293,10 @@ function getSettlementErrorMessage(error: unknown) {
 
     if (message.includes("user rejected")) {
       return "Wallet transaction was rejected.";
+    }
+
+    if (message.includes("admin login")) {
+      return "Admin login is required for this action.";
     }
 
     if (message.includes("insufficient")) {

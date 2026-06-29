@@ -37,11 +37,12 @@ Dashboard tracks payment history and vendor risk
 1. Open `/` to see the product narrative.
 2. Go to `/invoices/new` and submit a vendor invoice.
 3. Review the generated AI-style assessment on `/invoices/[id]`.
-4. Approve, reject, or request more info.
-5. If `NEXT_PUBLIC_USDC_ADDRESS` is configured, connect a wallet and settle the approved invoice on Arc Testnet.
-6. Open `/pay/[id]` to view the public read-only invoice packet.
-7. Open `/dashboard` for metrics, recent decisions, and payment receipts.
-8. Open `/vendors` to review vendor-level risk and payment history.
+4. Open `/admin` and sign in before making payment decisions.
+5. Approve, reject, or request more info.
+6. If `NEXT_PUBLIC_USDC_ADDRESS` is configured, connect a wallet and settle the approved invoice on Arc Testnet.
+7. Copy the public invoice link from `/invoices/[id]` or open `/pay/[id]` to view the read-only invoice packet.
+8. Open `/dashboard` for metrics, recent decisions, and payment receipts.
+9. Open `/vendors` to review vendor-level risk and payment history.
 
 ## Screenshots
 
@@ -65,8 +66,10 @@ Add screenshots after deploying or running the demo locally:
 - Next.js App Router for page routing.
 - TypeScript models in `src/lib/types.ts`.
 - Mock AI review logic in `src/lib/mockReview.ts`.
-- API-backed demo persistence through Next route handlers in `app/api`.
-- File-backed VPS storage through `src/lib/serverDb.ts`, controlled by `ARCINVOICE_DATA_FILE`.
+- API-backed persistence through Next route handlers in `app/api`.
+- SQLite-backed VPS storage through `src/lib/serverDb.ts`, controlled by `ARCINVOICE_SQLITE_FILE`.
+- One-time migration from the legacy JSON file configured by `ARCINVOICE_DATA_FILE`.
+- Signed admin cookie sessions for protected payment decisions and demo reset.
 - Browser `localStorage` fallback in `src/lib/storage.ts` when the API is unavailable.
 - Arc environment configuration in `src/lib/arc.ts`.
 - Modular UI and product components in `src/components`.
@@ -82,6 +85,18 @@ Mock mode is controlled by:
 ```bash
 NEXT_PUBLIC_MOCK_MODE=true
 ```
+
+## Admin Mode
+
+Payment decisions, settlement recording, and demo reset require an admin session.
+Set these variables in production:
+
+```bash
+ARCINVOICE_ADMIN_PASSWORD=
+ARCINVOICE_ADMIN_SECRET=
+```
+
+Then sign in at `/admin`. Public invoice pages under `/pay/[id]` remain read-only.
 
 ## Arc/Circle Integration
 
@@ -118,7 +133,10 @@ NEXT_PUBLIC_ARC_EXPLORER_URL=https://testnet.arcscan.app
 NEXT_PUBLIC_USDC_ADDRESS=
 NEXT_PUBLIC_CIRCLE_API_KEY=
 NEXT_PUBLIC_SITE_URL=https://arcinvoiceapp.xyz
+ARCINVOICE_ADMIN_PASSWORD=
+ARCINVOICE_ADMIN_SECRET=
 ARCINVOICE_DATA_FILE=.data/arcinvoice-db.json
+ARCINVOICE_SQLITE_FILE=.data/arcinvoice.sqlite
 PORT=3020
 HOSTNAME=127.0.0.1
 ```
@@ -126,10 +144,13 @@ HOSTNAME=127.0.0.1
 ## API
 
 - `GET /api/health` checks service health.
+- `GET /api/admin/session` reads admin session state.
+- `POST /api/admin/session` signs in with `ARCINVOICE_ADMIN_PASSWORD`.
+- `DELETE /api/admin/session` clears the admin session.
 - `GET /api/invoices` lists invoices.
 - `POST /api/invoices` creates an invoice and generates a mock review.
 - `GET /api/invoices/:id` reads one invoice.
-- `PATCH /api/invoices/:id` updates status and can record a paid invoice with `txHash`, `payerWallet`, and `settlementMode`.
+- `PATCH /api/invoices/:id` updates status and can record a paid invoice with `txHash`, `payerWallet`, and `settlementMode`; admin session required.
 - `GET /api/receipts` lists payment receipts.
 - `GET /api/vendors` lists aggregated vendor risk profiles.
 

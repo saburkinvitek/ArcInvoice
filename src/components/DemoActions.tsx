@@ -26,7 +26,13 @@ export function DemoActions() {
     setIsResetting(true);
 
     try {
-      await fetch("/api/demo/reset", { method: "POST" });
+      const response = await fetch("/api/demo/reset", { method: "POST" });
+
+      if (!response.ok) {
+        setWalletMessage("Admin login is required to reset demo data.");
+        return;
+      }
+
       window.localStorage.removeItem("arcinvoice.invoices.v1");
       window.localStorage.removeItem("arcinvoice.receipts.v1");
       window.location.href = "/";

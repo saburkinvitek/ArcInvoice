@@ -7,6 +7,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { InvoiceReview } from "@/components/invoices/InvoiceReview";
 import { PaymentDecisionPanel } from "@/components/invoices/PaymentDecisionPanel";
+import { PublicInvoiceShare } from "@/components/invoices/PublicInvoiceShare";
 import { WalletCheckCard } from "@/components/invoices/WalletCheckCard";
 import { PageHeader } from "@/components/PageHeader";
 import { RiskBadge } from "@/components/RiskBadge";
@@ -126,18 +127,7 @@ export default function InvoiceDetailsPage() {
                 </a>
               ) : null}
 
-              <div className="rounded-lg border border-sky-100 bg-white p-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-slate-500">
-                  Public invoice URL
-                </p>
-                <Link
-                  href={`/pay/${invoice.id}`}
-                  className="mt-2 inline-flex items-center gap-2 break-all text-sm font-semibold text-sky-700"
-                >
-                  {`/pay/${invoice.id}`}
-                  <ExternalLink size={14} aria-hidden />
-                </Link>
-              </div>
+              <PublicInvoiceShare invoiceId={invoice.id} />
             </CardContent>
           </Card>
 
