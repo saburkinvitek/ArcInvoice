@@ -34,12 +34,32 @@ export async function PATCH(
   const { id } = await params;
   const body = await request.json();
   const status = typeof body.status === "string" ? body.status : "";
+  const txHash = typeof body.txHash === "string" ? body.txHash.trim() : undefined;
+  const payerWallet =
+    typeof body.payerWallet === "string" ? body.payerWallet.trim() : undefined;
+  const settlementMode =
+    body.settlementMode === "ONCHAIN_TESTNET" || body.settlementMode === "MANUAL"
+      ? body.settlementMode
+      : undefined;
 
   if (!statuses.includes(status as InvoiceStatus)) {
     return NextResponse.json({ error: "Invalid invoice status." }, { status: 400 });
   }
 
-  const invoice = await updateInvoiceRecord(id, status as InvoiceStatus);
+  if (txHash && !/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
+    return NextResponse.json({ error: "Invalid transaction hash." }, { status: 400 });
+  }
+
+  if (payerWallet && !/^0x[a-fA-F0-9]{40}$/.test(payerWallet)) {
+    return NextResponse.json({ error: "Invalid payer wallet." }, { status: 400 });
+  }
+
+  const invoice = await updateInvoiceRecord(id, {
+    status: status as InvoiceStatus,
+    txHash,
+    payerWallet,
+    settlementMode,
+  });
 
   if (!invoice) {
     return NextResponse.json({ error: "Invoice not found." }, { status: 404 });

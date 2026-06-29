@@ -64,10 +64,16 @@ export default function InvoiceDetailsPage() {
         title={invoice.vendorName}
         description="Review the invoice data, AI-style risk analysis, recipient wallet check, and payment decision controls."
         actions={
-          <Link href="/invoices" className={linkButtonClassName("secondary")}>
-            <ArrowLeft size={18} aria-hidden />
-            Back to invoices
-          </Link>
+          <>
+            <Link href={`/pay/${invoice.id}`} className={linkButtonClassName("primary")}>
+              Public invoice link
+              <ExternalLink size={16} aria-hidden />
+            </Link>
+            <Link href="/invoices" className={linkButtonClassName("secondary")}>
+              <ArrowLeft size={18} aria-hidden />
+              Back to invoices
+            </Link>
+          </>
         }
       />
 
@@ -119,6 +125,19 @@ export default function InvoiceDetailsPage() {
                   <ExternalLink size={14} aria-hidden />
                 </a>
               ) : null}
+
+              <div className="rounded-lg border border-sky-100 bg-white p-4">
+                <p className="text-xs uppercase tracking-[0.18em] text-slate-500">
+                  Public invoice URL
+                </p>
+                <Link
+                  href={`/pay/${invoice.id}`}
+                  className="mt-2 inline-flex items-center gap-2 break-all text-sm font-semibold text-sky-700"
+                >
+                  {`/pay/${invoice.id}`}
+                  <ExternalLink size={14} aria-hidden />
+                </Link>
+              </div>
             </CardContent>
           </Card>
 

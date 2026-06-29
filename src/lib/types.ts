@@ -35,6 +35,9 @@ export type Invoice = {
   recommendation: InvoiceRecommendation;
   review: InvoiceReview;
   txHash?: string;
+  payerWallet?: string;
+  paidAt?: string;
+  settlementMode?: "ONCHAIN_TESTNET" | "MANUAL";
   createdAt: string;
   updatedAt: string;
 };
@@ -58,6 +61,8 @@ export type PaymentReceipt = {
   amountUSDC: number;
   txHash: string;
   explorerUrl: string;
+  payerWallet?: string;
+  settlementMode?: "ONCHAIN_TESTNET" | "MANUAL";
   createdAt: string;
 };
 

@@ -65,7 +65,7 @@ export default function RootLayout({
                     priority
                   />
                 </span>
-                <span>
+                <span className="hidden sm:block">
                   <span className="block text-base font-semibold text-slate-950">
                     ArcInvoice
                   </span>

@@ -1,12 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, HelpCircle, ReceiptText, Wallet, XCircle } from "lucide-react";
-import { useAccount } from "wagmi";
+import {
+  AlertCircle,
+  CheckCircle2,
+  HelpCircle,
+  Loader2,
+  ReceiptText,
+  Wallet,
+  XCircle,
+} from "lucide-react";
+import { erc20Abi, isAddress, parseUnits } from "viem";
+import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { TxLink } from "@/components/TxLink";
-import { updateInvoiceStatus } from "@/lib/storage";
+import { arcConfig } from "@/lib/arc";
+import { settleInvoice, updateInvoiceStatus } from "@/lib/storage";
 import type { Invoice, InvoiceStatus } from "@/lib/types";
 import { shortAddress } from "@/lib/utils";
 import { arcTestnet } from "@/lib/wagmi";
@@ -19,14 +29,86 @@ export function PaymentDecisionPanel({
   onChange: (invoice: Invoice) => void;
 }) {
   const [isUpdating, setIsUpdating] = useState(false);
+  const [settlementMessage, setSettlementMessage] = useState("");
   const { address, chainId, isConnected } = useAccount();
+  const publicClient = usePublicClient({ chainId: arcTestnet.id });
+  const { writeContractAsync, isPending: isWriting } = useWriteContract();
   const isArcNetwork = chainId === arcTestnet.id;
+  const hasUsdcContract = isAddress(arcConfig.usdcAddress);
+  const canSettle =
+    invoice.status === "APPROVED" &&
+    isConnected &&
+    isArcNetwork &&
+    hasUsdcContract &&
+    isAddress(invoice.recipientWallet);
 
   const makeDecision = async (status: InvoiceStatus) => {
     setIsUpdating(true);
+    setSettlementMessage("");
     const updated = await updateInvoiceStatus(invoice.id, status);
     if (updated) onChange(updated);
     setIsUpdating(false);
+  };
+
+  const settleWithUsdc = async () => {
+    setSettlementMessage("");
+
+    if (!address) {
+      setSettlementMessage("Connect a wallet before settlement.");
+      return;
+    }
+
+    if (!isArcNetwork) {
+      setSettlementMessage("Switch your wallet to Arc Testnet before settlement.");
+      return;
+    }
+
+    if (!hasUsdcContract) {
+      setSettlementMessage("USDC testnet contract is not configured yet.");
+      return;
+    }
+
+    if (!isAddress(invoice.recipientWallet)) {
+      setSettlementMessage("Recipient wallet is not a valid EVM address.");
+      return;
+    }
+
+    setIsUpdating(true);
+
+    try {
+      const txHash = await writeContractAsync({
+        address: arcConfig.usdcAddress as `0x${string}`,
+        abi: erc20Abi,
+        functionName: "transfer",
+        args: [
+          invoice.recipientWallet as `0x${string}`,
+          parseUnits(invoice.amountUSDC.toFixed(6), 6),
+        ],
+        chainId: arcTestnet.id,
+      });
+
+      const receipt = await publicClient?.waitForTransactionReceipt({
+        hash: txHash,
+        timeout: 120_000,
+      });
+
+      if (receipt?.status === "reverted") {
+        throw new Error("Transaction reverted.");
+      }
+
+      const updated = await settleInvoice(invoice.id, {
+        txHash,
+        payerWallet: address,
+        settlementMode: "ONCHAIN_TESTNET",
+      });
+
+      if (updated) onChange(updated);
+      setSettlementMessage("USDC settlement recorded.");
+    } catch (error) {
+      setSettlementMessage(getSettlementErrorMessage(error));
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   return (
@@ -36,7 +118,7 @@ export function PaymentDecisionPanel({
           Approve payments with more confidence
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Demo mode only. No real funds are moved and receipts are simulated.
+          Review first, then settle with a connected wallet on Arc Testnet.
         </p>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -86,14 +168,54 @@ export function PaymentDecisionPanel({
             <XCircle size={18} aria-hidden />
             Reject payment
           </Button>
+        </div>
+
+        <div className="rounded-lg border border-sky-100 bg-white p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-slate-950">USDC testnet settlement</p>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                Available after approval. Sends ERC-20 USDC from the connected wallet to
+                the recipient wallet, then records the transaction hash.
+              </p>
+            </div>
+            <Button
+              variant="primary"
+              onClick={settleWithUsdc}
+              className="shrink-0 justify-start sm:justify-center"
+              disabled={isUpdating || isWriting || !canSettle}
+            >
+              {isUpdating || isWriting ? (
+                <Loader2 size={18} className="animate-spin" aria-hidden />
+              ) : (
+                <ReceiptText size={18} aria-hidden />
+              )}
+              Settle with USDC
+            </Button>
+          </div>
+          <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-2">
+            <CheckItem active={invoice.status === "APPROVED"} label="Invoice approved" />
+            <CheckItem active={isConnected} label="Wallet connected" />
+            <CheckItem active={isArcNetwork} label="Arc Testnet selected" />
+            <CheckItem active={hasUsdcContract} label="USDC contract configured" />
+          </div>
+          {settlementMessage ? (
+            <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
+              <span>{settlementMessage}</span>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
           <Button
-            variant="primary"
-            onClick={() => makeDecision("PAID")}
+            variant="secondary"
+            onClick={() => makeDecision("PENDING_REVIEW")}
             className="justify-start"
             disabled={isUpdating}
           >
             <ReceiptText size={18} aria-hidden />
-            Mark as paid
+            Reopen review
           </Button>
         </div>
 
@@ -106,4 +228,38 @@ export function PaymentDecisionPanel({
       </CardContent>
     </Card>
   );
+}
+
+function CheckItem({ active, label }: { active: boolean; label: string }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span
+        className={
+          active ? "size-2 rounded-full bg-emerald-500" : "size-2 rounded-full bg-slate-300"
+        }
+        aria-hidden
+      />
+      {label}
+    </span>
+  );
+}
+
+function getSettlementErrorMessage(error: unknown) {
+  if (error instanceof Error && error.message) {
+    const message = error.message.toLowerCase();
+
+    if (message.includes("user rejected")) {
+      return "Wallet transaction was rejected.";
+    }
+
+    if (message.includes("insufficient")) {
+      return "Insufficient testnet USDC or gas for settlement.";
+    }
+
+    if (message.includes("reverted")) {
+      return "USDC transfer reverted on-chain.";
+    }
+  }
+
+  return "Could not complete USDC settlement.";
 }

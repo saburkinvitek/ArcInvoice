@@ -66,7 +66,7 @@ export function DemoActions() {
   };
 
   return (
-    <div className="relative hidden items-center gap-2 sm:flex">
+    <div className="relative flex items-center gap-2">
       {isConnected ? (
         <div className="flex items-center gap-1">
           <button
@@ -115,7 +115,7 @@ export function DemoActions() {
         type="button"
         onClick={resetDemo}
         disabled={isResetting}
-        className="rounded-md px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-sky-50 hover:text-sky-700 disabled:opacity-50"
+        className="hidden rounded-md px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-sky-50 hover:text-sky-700 disabled:opacity-50 md:block"
       >
         {isResetting ? "Resetting" : "Reset"}
       </button>

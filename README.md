@@ -10,11 +10,11 @@ Teams paying vendors in stablecoins need a clear approval workflow before funds 
 
 ## Solution
 
-ArcInvoice provides a polished mock workflow for AI invoice review before USDC settlement. A user submits an invoice, receives an AI-style review, verifies recipient wallet details, makes a payment decision, and tracks simulated USDC payment receipts.
+ArcInvoice provides a polished workflow for AI invoice review before USDC settlement. A user submits an invoice, receives an AI-style review, verifies recipient wallet details, makes a payment decision, and can record an Arc Testnet USDC settlement receipt when a wallet transaction succeeds.
 
 ## Why Arc
 
-ArcInvoice is built for Arc stablecoin workflows. The demo keeps the application structure ready for Arc Testnet, Arc RPC configuration, and Arcscan-ready receipts without moving real funds.
+ArcInvoice is built for Arc stablecoin workflows. The demo keeps the application structure ready for Arc Testnet, Arc RPC configuration, ERC-20 USDC transfers, and Arcscan-ready receipts.
 
 ## Why USDC
 
@@ -28,7 +28,7 @@ AI reviews invoice completeness and wallet risk
 ↓
 Team approves, rejects, or requests more info
 ↓
-USDC payment receipt is created
+USDC settlement receipt is recorded after a testnet transaction
 ↓
 Dashboard tracks payment history and vendor risk
 
@@ -37,9 +37,11 @@ Dashboard tracks payment history and vendor risk
 1. Open `/` to see the product narrative.
 2. Go to `/invoices/new` and submit a vendor invoice.
 3. Review the generated AI-style assessment on `/invoices/[id]`.
-4. Approve, reject, request info, or mark the invoice as paid.
-5. Open `/dashboard` for metrics, recent decisions, and simulated payment receipts.
-6. Open `/vendors` to review vendor-level risk and payment history.
+4. Approve, reject, or request more info.
+5. If `NEXT_PUBLIC_USDC_ADDRESS` is configured, connect a wallet and settle the approved invoice on Arc Testnet.
+6. Open `/pay/[id]` to view the public read-only invoice packet.
+7. Open `/dashboard` for metrics, recent decisions, and payment receipts.
+8. Open `/vendors` to review vendor-level risk and payment history.
 
 ## Screenshots
 
@@ -69,11 +71,11 @@ Add screenshots after deploying or running the demo locally:
 - Arc environment configuration in `src/lib/arc.ts`.
 - Modular UI and product components in `src/components`.
 - Styling with Tailwind CSS and shadcn/ui-inspired local primitives.
-- viem/wagmi dependencies are included so wallet and chain integration can be added without changing the app structure.
+- viem/wagmi power injected wallet connect, Arc Testnet network checks, and ERC-20 USDC settlement.
 
 ## Mock Mode
 
-The current version is a demo. No real funds are moved. Payment receipts are simulated with fake transaction hashes and Arcscan-style links.
+The current production configuration is demo-oriented until `NEXT_PUBLIC_USDC_ADDRESS` is set. ArcInvoice no longer creates fake payment hashes when an invoice is approved. Payment receipts are created from a transaction hash after the settlement flow succeeds.
 
 Mock mode is controlled by:
 
@@ -81,15 +83,13 @@ Mock mode is controlled by:
 NEXT_PUBLIC_MOCK_MODE=true
 ```
 
-## Future Arc/Circle Integration
+## Arc/Circle Integration
 
 The code is structured so future work can add:
 
-- Arc Testnet reads and writes through `viem` or `wagmi`.
-- USDC token contract calls.
+- production USDC contract configuration.
 - Circle Wallets or Circle payment tooling.
-- Arcscan-verifiable transaction receipts.
-- Server-side persistence and authenticated team workflows.
+- authenticated team workflows.
 
 ## Setup
 
@@ -129,8 +129,8 @@ HOSTNAME=127.0.0.1
 - `GET /api/invoices` lists invoices.
 - `POST /api/invoices` creates an invoice and generates a mock review.
 - `GET /api/invoices/:id` reads one invoice.
-- `PATCH /api/invoices/:id` updates status and creates a simulated receipt when approved or paid.
-- `GET /api/receipts` lists simulated payment receipts.
+- `PATCH /api/invoices/:id` updates status and can record a paid invoice with `txHash`, `payerWallet`, and `settlementMode`.
+- `GET /api/receipts` lists payment receipts.
 - `GET /api/vendors` lists aggregated vendor risk profiles.
 
 ## VPS Deployment

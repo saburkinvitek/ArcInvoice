@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { buildArcscanTxUrl } from "@/lib/arc";
 import { demoInvoices } from "@/lib/demoData";
-import { createId, createTxHash } from "@/lib/ids";
+import { createId } from "@/lib/ids";
 import { generateInvoiceReview } from "@/lib/mockReview";
 import type {
   Invoice,
@@ -14,6 +14,13 @@ import type {
 type Database = {
   invoices: Invoice[];
   receipts: PaymentReceipt[];
+};
+
+type InvoiceRecordUpdate = {
+  status: InvoiceStatus;
+  txHash?: string;
+  payerWallet?: string;
+  settlementMode?: Invoice["settlementMode"];
 };
 
 const dataFile =
@@ -50,21 +57,28 @@ export async function createInvoiceRecord(input: InvoiceInput) {
   return invoice;
 }
 
-export async function updateInvoiceRecord(id: string, status: InvoiceStatus) {
+export async function updateInvoiceRecord(
+  id: string,
+  update: InvoiceStatus | InvoiceRecordUpdate,
+) {
   const db = await readDb();
   let updatedInvoice: Invoice | undefined;
+  const nextUpdate = typeof update === "string" ? { status: update } : update;
 
   db.invoices = db.invoices.map((invoice) => {
     if (invoice.id !== id) return invoice;
 
     const nextInvoice: Invoice = {
       ...invoice,
-      status,
+      status: nextUpdate.status,
       updatedAt: new Date().toISOString(),
-      txHash:
-        status === "APPROVED" || status === "PAID"
-          ? invoice.txHash ?? createTxHash()
-          : invoice.txHash,
+      txHash: nextUpdate.txHash ?? invoice.txHash,
+      payerWallet: nextUpdate.payerWallet ?? invoice.payerWallet,
+      paidAt:
+        nextUpdate.status === "PAID"
+          ? invoice.paidAt ?? new Date().toISOString()
+          : invoice.paidAt,
+      settlementMode: nextUpdate.settlementMode ?? invoice.settlementMode,
     };
 
     updatedInvoice = nextInvoice;
@@ -75,7 +89,7 @@ export async function updateInvoiceRecord(id: string, status: InvoiceStatus) {
     return undefined;
   }
 
-  if (updatedInvoice.txHash && (status === "APPROVED" || status === "PAID")) {
+  if (updatedInvoice.txHash && nextUpdate.status === "PAID") {
     const receipt: PaymentReceipt = {
       id: `receipt-${updatedInvoice.id}`,
       invoiceId: updatedInvoice.id,
@@ -83,6 +97,8 @@ export async function updateInvoiceRecord(id: string, status: InvoiceStatus) {
       amountUSDC: updatedInvoice.amountUSDC,
       txHash: updatedInvoice.txHash,
       explorerUrl: buildArcscanTxUrl(updatedInvoice.txHash),
+      payerWallet: updatedInvoice.payerWallet,
+      settlementMode: updatedInvoice.settlementMode,
       createdAt: new Date().toISOString(),
     };
 

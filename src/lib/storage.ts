@@ -2,7 +2,7 @@
 
 import { buildArcscanTxUrl } from "@/lib/arc";
 import { demoInvoices } from "@/lib/demoData";
-import { createId, createTxHash } from "@/lib/ids";
+import { createId } from "@/lib/ids";
 import { generateInvoiceReview } from "@/lib/mockReview";
 import type {
   Invoice,
@@ -79,6 +79,41 @@ export async function updateInvoiceStatus(id: string, status: InvoiceStatus) {
   }
 }
 
+export async function settleInvoice(
+  id: string,
+  settlement: {
+    txHash: string;
+    payerWallet?: string;
+    settlementMode: Invoice["settlementMode"];
+  },
+) {
+  try {
+    const response = await fetch(`/api/invoices/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        status: "PAID",
+        txHash: settlement.txHash,
+        payerWallet: settlement.payerWallet,
+        settlementMode: settlement.settlementMode,
+      }),
+    });
+
+    if (!response.ok) throw new Error("Failed to settle invoice.");
+    const data = await response.json() as { invoice: Invoice };
+    saveLocalInvoices(
+      loadLocalInvoices().map((invoice) =>
+        invoice.id === data.invoice.id ? data.invoice : invoice,
+      ),
+    );
+    return data.invoice;
+  } catch {
+    return settleLocalInvoice(id, settlement);
+  }
+}
+
 export async function loadReceipts() {
   try {
     const response = await fetch("/api/receipts", { cache: "no-store" });
@@ -140,10 +175,6 @@ function updateLocalInvoiceStatus(id: string, status: InvoiceStatus) {
       ...invoice,
       status,
       updatedAt: new Date().toISOString(),
-      txHash:
-        status === "APPROVED" || status === "PAID"
-          ? invoice.txHash ?? createTxHash()
-          : invoice.txHash,
     };
 
     updatedInvoice = nextInvoice;
@@ -152,7 +183,39 @@ function updateLocalInvoiceStatus(id: string, status: InvoiceStatus) {
 
   saveLocalInvoices(updatedInvoices);
 
-  if (updatedInvoice && (status === "APPROVED" || status === "PAID")) {
+  return updatedInvoice;
+}
+
+function settleLocalInvoice(
+  id: string,
+  settlement: {
+    txHash: string;
+    payerWallet?: string;
+    settlementMode: Invoice["settlementMode"];
+  },
+) {
+  let updatedInvoice: Invoice | undefined;
+  const paidAt = new Date().toISOString();
+  const updatedInvoices = loadLocalInvoices().map((invoice) => {
+    if (invoice.id !== id) return invoice;
+
+    const nextInvoice: Invoice = {
+      ...invoice,
+      status: "PAID",
+      txHash: settlement.txHash,
+      payerWallet: settlement.payerWallet,
+      settlementMode: settlement.settlementMode,
+      paidAt,
+      updatedAt: paidAt,
+    };
+
+    updatedInvoice = nextInvoice;
+    return nextInvoice;
+  });
+
+  saveLocalInvoices(updatedInvoices);
+
+  if (updatedInvoice) {
     upsertLocalReceipt(updatedInvoice);
   }
 
@@ -187,6 +250,8 @@ function upsertLocalReceipt(invoice: Invoice) {
     amountUSDC: invoice.amountUSDC,
     txHash: invoice.txHash,
     explorerUrl: buildArcscanTxUrl(invoice.txHash),
+    payerWallet: invoice.payerWallet,
+    settlementMode: invoice.settlementMode,
     createdAt: new Date().toISOString(),
   };
 
