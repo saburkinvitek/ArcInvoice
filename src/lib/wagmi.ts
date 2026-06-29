@@ -25,6 +25,7 @@ export const arcTestnet = defineChain({
 
 export const wagmiConfig = createConfig({
   chains: [arcTestnet],
+  ssr: true,
   transports: {
     [arcTestnet.id]: http(arcConfig.rpcUrl),
   },
