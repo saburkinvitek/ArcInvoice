@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/form";
 import { createInvoice } from "@/lib/storage";
 import type { InvoiceInput } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const initialForm: InvoiceInput = {
   vendorName: "",
@@ -20,6 +21,9 @@ const initialForm: InvoiceInput = {
   dueDate: "",
   supportingLink: "",
 };
+
+const optionalControlClassName =
+  "border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 focus:border-sky-300 focus:bg-white";
 
 export function InvoiceForm() {
   const router = useRouter();
@@ -65,13 +69,14 @@ export function InvoiceForm() {
                 placeholder="Northstar Studio"
               />
             </Field>
-            <Field label="Vendor email optional" htmlFor="vendorEmail">
+            <Field label="Vendor email optional" htmlFor="vendorEmail" optional>
               <Input
                 id="vendorEmail"
                 type="email"
                 value={form.vendorEmail}
                 onChange={(event) => updateField("vendorEmail", event.target.value)}
                 placeholder="billing@vendor.com"
+                className={optionalControlClassName}
               />
             </Field>
           </div>
@@ -113,12 +118,13 @@ export function InvoiceForm() {
                 <option>Polygon</option>
               </Select>
             </Field>
-            <Field label="Due date" htmlFor="dueDate">
+            <Field label="Due date" htmlFor="dueDate" optional>
               <Input
                 id="dueDate"
                 type="date"
                 value={form.dueDate}
                 onChange={(event) => updateField("dueDate", event.target.value)}
+                className={optionalControlClassName}
               />
             </Field>
           </div>
@@ -133,13 +139,18 @@ export function InvoiceForm() {
             />
           </Field>
 
-          <Field label="Supporting link optional" htmlFor="supportingLink">
+          <Field
+            label="Proof of work / invoice link optional"
+            htmlFor="supportingLink"
+            optional
+          >
             <Input
               id="supportingLink"
               type="url"
               value={form.supportingLink}
               onChange={(event) => updateField("supportingLink", event.target.value)}
               placeholder="https://..."
+              className={optionalControlClassName}
             />
           </Field>
 
@@ -148,13 +159,13 @@ export function InvoiceForm() {
               id="invoiceNote"
               value={form.invoiceNote}
               onChange={(event) => updateField("invoiceNote", event.target.value)}
-              placeholder="Add reviewer context, delivery details, or payment notes."
+              placeholder="Add delivery details, approval context, or payment notes."
             />
           </Field>
 
           <Button type="submit" className="w-full sm:w-fit" disabled={isSubmitting}>
             <FileCheck2 size={18} aria-hidden />
-            {isSubmitting ? "Generating review..." : "Generate AI-style review"}
+            {isSubmitting ? "Generating review..." : "Generate payment review"}
           </Button>
         </form>
       </CardContent>
@@ -166,14 +177,18 @@ function Field({
   label,
   htmlFor,
   children,
+  optional = false,
 }: {
   label: string;
   htmlFor: string;
   children: React.ReactNode;
+  optional?: boolean;
 }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label htmlFor={htmlFor} className={cn(optional && "text-slate-500")}>
+        {label}
+      </Label>
       {children}
     </div>
   );
