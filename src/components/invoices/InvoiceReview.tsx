@@ -19,7 +19,7 @@ export function InvoiceReview({ invoice }: { invoice: Invoice }) {
           <div>
             <h2 className="text-xl font-semibold text-slate-950">AI invoice review</h2>
             <p className="text-sm text-slate-600">
-              Simulated reviewer output for demo mode.
+              Automated readiness check for USDC settlement.
             </p>
           </div>
         </div>

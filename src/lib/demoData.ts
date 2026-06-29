@@ -1,4 +1,4 @@
-import { generateInvoiceReview } from "@/lib/mockReview";
+import { generateInvoiceReview, getAiDecisionStatus } from "@/lib/mockReview";
 import type { Invoice, InvoiceInput } from "@/lib/types";
 
 export const demoInvoices: Invoice[] = [
@@ -44,7 +44,7 @@ function buildDemoInvoice(input: InvoiceInput & { id: string }): Invoice {
 
   return {
     ...input,
-    status: "PENDING_REVIEW",
+    status: getAiDecisionStatus(recommendation),
     riskLevel,
     recommendation,
     review,

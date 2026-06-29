@@ -3,7 +3,7 @@
 import { buildArcscanTxUrl } from "@/lib/arc";
 import { demoInvoices } from "@/lib/demoData";
 import { createId } from "@/lib/ids";
-import { generateInvoiceReview } from "@/lib/mockReview";
+import { generateInvoiceReview, getAiDecisionStatus } from "@/lib/mockReview";
 import type {
   Invoice,
   InvoiceInput,
@@ -174,7 +174,7 @@ function createLocalInvoice(input: InvoiceInput) {
   const invoice: Invoice = {
     ...input,
     id: createId(),
-    status: "PENDING_REVIEW",
+    status: getAiDecisionStatus(recommendation),
     riskLevel,
     recommendation,
     review,

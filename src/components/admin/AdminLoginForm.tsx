@@ -96,7 +96,7 @@ export function AdminLoginForm() {
           <div>
             <p className="font-semibold text-slate-950">Admin session active</p>
             <p className="mt-1 text-sm text-slate-600">
-              You can approve invoices, reopen reviews, settle payments, and reset demo data.
+              You can override AI decisions, reopen reviews, and reset demo data.
             </p>
           </div>
         </div>

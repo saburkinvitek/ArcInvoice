@@ -42,7 +42,6 @@ export function PaymentDecisionPanel({
     invoice.status === "APPROVED" &&
     isConnected &&
     isArcNetwork &&
-    isAdmin &&
     hasUsdcContract &&
     isAddress(invoice.recipientWallet);
 
@@ -145,13 +144,23 @@ export function PaymentDecisionPanel({
     <Card>
       <CardHeader>
         <h2 className="text-lg font-semibold text-slate-950">
-          Approve payments with more confidence
+          AI settlement decision
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Review first, then settle with a connected wallet on Arc Testnet.
+          ArcInvoice reviewed this invoice automatically. Low-risk invoices are
+          approved for wallet settlement without a manual approval step.
         </p>
       </CardHeader>
       <CardContent className="space-y-5">
+        <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4">
+          <p className="text-sm font-semibold text-slate-950">
+            AI result: {getAiDecisionLabel(invoice.status)}
+          </p>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            {getAiDecisionDescription(invoice.status)}
+          </p>
+        </div>
+
         <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 rounded-md border border-sky-100 bg-white p-2 text-sky-700">
@@ -170,55 +179,13 @@ export function PaymentDecisionPanel({
           </div>
         </div>
 
-        {!isAdmin && adminLoaded ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
-            <span>Admin login is required for payment decisions and settlement.</span>
-            <Link
-              href="/admin"
-              className="inline-flex min-h-9 items-center justify-center rounded-md border border-amber-200 bg-white px-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
-            >
-              Open admin
-            </Link>
-          </div>
-        ) : null}
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Button
-            variant="success"
-            onClick={() => makeDecision("APPROVED")}
-            className="justify-start"
-            disabled={isUpdating || !isAdmin}
-          >
-            <CheckCircle2 size={18} aria-hidden />
-            Approve payment
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => makeDecision("NEEDS_INFO")}
-            className="justify-start"
-            disabled={isUpdating || !isAdmin}
-          >
-            <HelpCircle size={18} aria-hidden />
-            Request more info
-          </Button>
-          <Button
-            variant="danger"
-            onClick={() => makeDecision("REJECTED")}
-            className="justify-start"
-            disabled={isUpdating || !isAdmin}
-          >
-            <XCircle size={18} aria-hidden />
-            Reject payment
-          </Button>
-        </div>
-
         <div className="rounded-lg border border-sky-100 bg-white p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-slate-950">USDC testnet settlement</p>
               <p className="mt-1 text-sm leading-6 text-slate-600">
-                Available after approval. Sends ERC-20 USDC from the connected wallet to
-                the recipient wallet, then records the transaction hash.
+                Available when AI approves the invoice. The connected wallet signs
+                the USDC transfer and ArcInvoice records the transaction hash.
               </p>
             </div>
             <Button
@@ -236,8 +203,7 @@ export function PaymentDecisionPanel({
             </Button>
           </div>
           <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-2">
-            <CheckItem active={invoice.status === "APPROVED"} label="Invoice approved" />
-            <CheckItem active={isAdmin} label="Admin session active" />
+            <CheckItem active={invoice.status === "APPROVED"} label="AI approved for settlement" />
             <CheckItem active={isConnected} label="Wallet connected" />
             <CheckItem active={isArcNetwork} label="Arc Testnet selected" />
             <CheckItem active={hasUsdcContract} label="USDC contract configured" />
@@ -250,16 +216,61 @@ export function PaymentDecisionPanel({
           ) : null}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Button
-            variant="secondary"
-            onClick={() => makeDecision("PENDING_REVIEW")}
-            className="justify-start"
-            disabled={isUpdating || !isAdmin}
-          >
-            <ReceiptText size={18} aria-hidden />
-            Reopen review
-          </Button>
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-slate-950">Manual override</p>
+              <p className="mt-1 text-sm text-slate-600">
+                Admin-only controls for demos, disputes, or correcting an AI decision.
+              </p>
+            </div>
+            {!isAdmin && adminLoaded ? (
+              <Link
+                href="/admin"
+                className="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-sky-50"
+              >
+                Admin login
+              </Link>
+            ) : null}
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Button
+              variant="success"
+              onClick={() => makeDecision("APPROVED")}
+              className="justify-start"
+              disabled={isUpdating || !isAdmin}
+            >
+              <CheckCircle2 size={18} aria-hidden />
+              Override to approved
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => makeDecision("NEEDS_INFO")}
+              className="justify-start"
+              disabled={isUpdating || !isAdmin}
+            >
+              <HelpCircle size={18} aria-hidden />
+              Override to needs info
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => makeDecision("REJECTED")}
+              className="justify-start"
+              disabled={isUpdating || !isAdmin}
+            >
+              <XCircle size={18} aria-hidden />
+              Override to rejected
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => makeDecision("PENDING_REVIEW")}
+              className="justify-start"
+              disabled={isUpdating || !isAdmin}
+            >
+              <ReceiptText size={18} aria-hidden />
+              Reopen review
+            </Button>
+          </div>
         </div>
 
         <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4">
@@ -271,6 +282,34 @@ export function PaymentDecisionPanel({
       </CardContent>
     </Card>
   );
+}
+
+function getAiDecisionLabel(status: Invoice["status"]) {
+  if (status === "APPROVED") return "Approved for settlement";
+  if (status === "NEEDS_INFO") return "Needs more information";
+  if (status === "REJECTED") return "Rejected by review";
+  if (status === "PAID") return "Paid";
+  return "Review pending";
+}
+
+function getAiDecisionDescription(status: Invoice["status"]) {
+  if (status === "APPROVED") {
+    return "The invoice passed the automated checks and is ready for a payer wallet signature.";
+  }
+
+  if (status === "NEEDS_INFO") {
+    return "The submitter should add missing proof, context, or clearer delivery details before settlement.";
+  }
+
+  if (status === "REJECTED") {
+    return "The invoice did not pass the automated checks and should not be settled as submitted.";
+  }
+
+  if (status === "PAID") {
+    return "USDC settlement has been recorded for this invoice.";
+  }
+
+  return "The invoice is waiting for a review result.";
 }
 
 function CheckItem({ active, label }: { active: boolean; label: string }) {

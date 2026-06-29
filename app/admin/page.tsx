@@ -7,8 +7,8 @@ export default function AdminPage() {
     <div className="shell py-10">
       <PageHeader
         eyebrow="Admin"
-        title="Control payment decisions"
-        description="Sign in before approving invoices, settling USDC payments, reopening reviews, or resetting demo data."
+        title="Manual override controls"
+        description="AI decides normal invoice readiness automatically. Sign in only to override an AI decision, reopen a review, or reset demo data."
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
@@ -19,8 +19,8 @@ export default function AdminPage() {
           </CardHeader>
           <CardContent>
             <ul className="grid gap-3 text-sm text-slate-600">
-              <li>Approve, reject, or request more information on invoice reviews.</li>
-              <li>Record Arc Testnet USDC settlement receipts after wallet transactions.</li>
+              <li>Override an AI decision when a demo or dispute needs correction.</li>
+              <li>Reopen invoice reviews after the AI has already classified them.</li>
               <li>Reset the demo database to the seeded invoice set.</li>
               <li>Keep public invoice pages read-only for vendors and clients.</li>
             </ul>

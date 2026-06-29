@@ -63,7 +63,7 @@ export default function InvoiceDetailsPage() {
       <PageHeader
         eyebrow="Invoice details"
         title={invoice.vendorName}
-        description="Review the invoice data, AI-style risk analysis, recipient wallet check, and payment decision controls."
+        description="Review the invoice data, AI decision, recipient wallet check, and wallet settlement controls."
         actions={
           <>
             <Link href={`/pay/${invoice.id}`} className={linkButtonClassName("primary")}>

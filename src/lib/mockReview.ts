@@ -1,4 +1,5 @@
 import type {
+  InvoiceStatus,
   InvoiceInput,
   InvoiceRecommendation,
   InvoiceReview,
@@ -107,6 +108,20 @@ export function generateInvoiceReview(input: InvoiceInput): {
   };
 
   return { riskLevel, recommendation, review };
+}
+
+export function getAiDecisionStatus(
+  recommendation: InvoiceRecommendation,
+): InvoiceStatus {
+  if (recommendation === "APPROVE") {
+    return "APPROVED";
+  }
+
+  if (recommendation === "REJECT") {
+    return "REJECTED";
+  }
+
+  return "NEEDS_INFO";
 }
 
 function buildRecommendationReason(

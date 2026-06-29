@@ -4,7 +4,7 @@ import path from "node:path";
 import { buildArcscanTxUrl } from "@/lib/arc";
 import { demoInvoices } from "@/lib/demoData";
 import { createId } from "@/lib/ids";
-import { generateInvoiceReview } from "@/lib/mockReview";
+import { generateInvoiceReview, getAiDecisionStatus } from "@/lib/mockReview";
 import type {
   Invoice,
   InvoiceInput,
@@ -105,7 +105,7 @@ export async function createInvoiceRecord(input: InvoiceInput) {
     const invoice: Invoice = {
       ...input,
       id: createId("invoice"),
-      status: "PENDING_REVIEW",
+      status: getAiDecisionStatus(recommendation),
       riskLevel,
       recommendation,
       review,
@@ -123,7 +123,7 @@ export async function createInvoiceRecord(input: InvoiceInput) {
   const invoice: Invoice = {
     ...input,
     id: createId("invoice"),
-    status: "PENDING_REVIEW",
+    status: getAiDecisionStatus(recommendation),
     riskLevel,
     recommendation,
     review,

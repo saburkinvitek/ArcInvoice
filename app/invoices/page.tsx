@@ -53,7 +53,7 @@ export default function InvoicesPage() {
       <PageHeader
         eyebrow="Invoice queue"
         title="Review status, risk, and payment readiness"
-        description="Filter the demo queue by decision state and open any invoice for wallet risk review, approval, and simulated USDC receipt creation."
+        description="Filter invoices by AI decision state and open any invoice for wallet risk review, public sharing, and USDC settlement."
         actions={
           <Link href="/invoices/new" className={linkButtonClassName("primary")}>
             <Plus size={18} aria-hidden />

@@ -10,7 +10,7 @@ Teams paying vendors in stablecoins need a clear approval workflow before funds 
 
 ## Solution
 
-ArcInvoice provides a polished workflow for AI invoice review before USDC settlement. A user submits an invoice, receives an AI-style review, verifies recipient wallet details, makes a payment decision, and can record an Arc Testnet USDC settlement receipt when a wallet transaction succeeds.
+ArcInvoice provides a polished workflow for AI invoice review before USDC settlement. A user submits an invoice, receives an automated readiness decision, verifies recipient wallet details, and can record an Arc Testnet USDC settlement receipt when a wallet transaction succeeds.
 
 ## Why Arc
 
@@ -26,7 +26,7 @@ Vendor submits invoice
 ↓
 AI reviews invoice completeness and wallet risk
 ↓
-Team approves, rejects, or requests more info
+AI approves, rejects, or requests more info
 ↓
 USDC settlement receipt is recorded after a testnet transaction
 ↓
@@ -37,12 +37,11 @@ Dashboard tracks payment history and vendor risk
 1. Open `/` to see the product narrative.
 2. Go to `/invoices/new` and submit a vendor invoice.
 3. Review the generated AI-style assessment on `/invoices/[id]`.
-4. Open `/admin` and sign in before making payment decisions.
-5. Approve, reject, or request more info.
-6. If `NEXT_PUBLIC_USDC_ADDRESS` is configured, connect a wallet and settle the approved invoice on Arc Testnet.
-7. Copy the public invoice link from `/invoices/[id]` or open `/pay/[id]` to view the read-only invoice packet.
-8. Open `/dashboard` for metrics, recent decisions, and payment receipts.
-9. Open `/vendors` to review vendor-level risk and payment history.
+4. ArcInvoice automatically classifies the invoice as approved, needs info, or rejected.
+5. If `NEXT_PUBLIC_USDC_ADDRESS` is configured, connect a wallet and settle AI-approved invoices on Arc Testnet.
+6. Copy the public invoice link from `/invoices/[id]` or open `/pay/[id]` to view the read-only invoice packet.
+7. Open `/dashboard` for metrics, recent decisions, and payment receipts.
+8. Open `/vendors` to review vendor-level risk and payment history.
 
 ## Screenshots
 
@@ -69,7 +68,7 @@ Add screenshots after deploying or running the demo locally:
 - API-backed persistence through Next route handlers in `app/api`.
 - SQLite-backed VPS storage through `src/lib/serverDb.ts`, controlled by `ARCINVOICE_SQLITE_FILE`.
 - One-time migration from the legacy JSON file configured by `ARCINVOICE_DATA_FILE`.
-- Signed admin cookie sessions for protected payment decisions and demo reset.
+- Signed admin cookie sessions for manual override and demo reset.
 - Browser `localStorage` fallback in `src/lib/storage.ts` when the API is unavailable.
 - Arc environment configuration in `src/lib/arc.ts`.
 - Modular UI and product components in `src/components`.
@@ -88,7 +87,7 @@ NEXT_PUBLIC_MOCK_MODE=true
 
 ## Admin Mode
 
-Payment decisions, settlement recording, and demo reset require an admin session.
+Normal invoice decisions are made automatically by the AI review rules. Manual override and demo reset require an admin session.
 Set these variables in production:
 
 ```bash
@@ -96,7 +95,7 @@ ARCINVOICE_ADMIN_PASSWORD=
 ARCINVOICE_ADMIN_SECRET=
 ```
 
-Then sign in at `/admin`. Public invoice pages under `/pay/[id]` remain read-only.
+Then sign in at `/admin` only when you need to override an AI decision or reset the demo. Public invoice pages under `/pay/[id]` remain read-only.
 
 ## Arc/Circle Integration
 
@@ -150,7 +149,7 @@ HOSTNAME=127.0.0.1
 - `GET /api/invoices` lists invoices.
 - `POST /api/invoices` creates an invoice and generates a mock review.
 - `GET /api/invoices/:id` reads one invoice.
-- `PATCH /api/invoices/:id` updates status and can record a paid invoice with `txHash`, `payerWallet`, and `settlementMode`; admin session required.
+- `PATCH /api/invoices/:id` records wallet settlement for approved invoices, or updates status as an admin-only manual override.
 - `GET /api/receipts` lists payment receipts.
 - `GET /api/vendors` lists aggregated vendor risk profiles.
 

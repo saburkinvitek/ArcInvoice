@@ -32,9 +32,6 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const adminError = await requireAdmin();
-  if (adminError) return adminError;
-
   const { id } = await params;
   const body = await request.json();
   const status = typeof body.status === "string" ? body.status : "";
@@ -56,6 +53,32 @@ export async function PATCH(
 
   if (payerWallet && !/^0x[a-fA-F0-9]{40}$/.test(payerWallet)) {
     return NextResponse.json({ error: "Invalid payer wallet." }, { status: 400 });
+  }
+
+  const isWalletSettlement =
+    status === "PAID" &&
+    Boolean(txHash) &&
+    Boolean(payerWallet) &&
+    settlementMode === "ONCHAIN_TESTNET";
+
+  if (!isWalletSettlement) {
+    const adminError = await requireAdmin();
+    if (adminError) return adminError;
+  }
+
+  if (isWalletSettlement) {
+    const currentInvoice = await getInvoice(id);
+
+    if (!currentInvoice) {
+      return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
+    }
+
+    if (currentInvoice.status !== "APPROVED") {
+      return NextResponse.json(
+        { error: "Invoice is not approved for settlement." },
+        { status: 409 },
+      );
+    }
   }
 
   const invoice = await updateInvoiceRecord(id, {
