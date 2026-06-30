@@ -20,7 +20,7 @@ export function WalletCheckCard({ invoice }: { invoice: Invoice }) {
           <p className="text-xs uppercase tracking-[0.18em] text-slate-500">
             Recipient wallet
           </p>
-          <p className="mt-2 break-all font-mono text-sm text-slate-950">
+          <p className="address-text mt-2 text-sm text-slate-950">
             {invoice.recipientWallet || "Missing"}
           </p>
         </div>
@@ -33,10 +33,12 @@ export function WalletCheckCard({ invoice }: { invoice: Invoice }) {
           </div>
           <div className="rounded-lg border border-sky-100 bg-white p-3">
             <p className="text-slate-500">Display</p>
-            <p className="mt-1 text-slate-800">{shortAddress(invoice.recipientWallet)}</p>
+            <p className="address-text mt-1 text-slate-800">
+              {shortAddress(invoice.recipientWallet)}
+            </p>
           </div>
         </div>
-        <ul className="space-y-2 text-sm text-slate-600">
+        <ul className="break-anywhere space-y-2 text-sm leading-6 text-slate-600">
           {invoice.review.walletRiskNotes.map((note) => (
             <li key={note}>{note}</li>
           ))}

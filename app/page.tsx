@@ -1,15 +1,14 @@
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   Banknote,
   BrainCircuit,
   CheckCircle2,
-  ClipboardCheck,
-  Clock3,
+  CircleAlert,
+  DatabaseZap,
   FileSearch,
   Gauge,
-  Layers3,
   ReceiptText,
   ShieldCheck,
   Sparkles,
@@ -18,189 +17,210 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { LiveMetrics } from "@/components/LiveMetrics";
 
-const confidenceItems = [
-  "Built for Arc stablecoin workflows",
-  "Circle-ready payment architecture",
-  "Arcscan-ready receipts",
-  "No real funds moved in demo mode",
+const productPills = [
+  "AI review with rules fallback",
+  "Recipient wallet verification",
+  "Arc Testnet USDC settlement",
+  "On-chain receipt registry",
 ];
 
-const reviewLenses = [
+const reviewChecks = [
   {
-    title: "Invoice clarity",
-    body: "Checks whether the work, scope, amount, due date, and proof links are specific enough for approval.",
+    title: "Invoice completeness",
+    body: "Checks vendor identity, scope, amount, due date, proof links, notes, and missing approval context.",
     icon: FileSearch,
   },
   {
-    title: "Wallet confidence",
-    body: "Validates recipient wallet format and highlights payment-risk notes before anyone approves USDC.",
+    title: "Wallet readiness",
+    body: "Validates recipient wallet format, network compatibility, and ownership concerns before settlement.",
     icon: WalletCards,
   },
   {
-    title: "Decision memory",
-    body: "Keeps every approval, rejection, info request, and simulated receipt attached to the vendor record.",
-    icon: ClipboardCheck,
+    title: "Settlement recommendation",
+    body: "Returns blockers, warnings, confidence score, and a clear approve or request-info decision.",
+    icon: BrainCircuit,
   },
 ];
 
-const operatingSteps = [
-  ["01", "Intake", "Vendor details, USDC amount, wallet, due date, note, and evidence are captured in one packet."],
-  ["02", "Review", "The AI-style reviewer produces a summary, gaps, wallet notes, risks, and recommendation."],
-  ["03", "Decision", "Finance can approve, reject, request more info, or mark the invoice as paid."],
-  ["04", "Receipt", "A simulated transaction hash models the future Arcscan-verifiable payment trail."],
+const processSteps = [
+  {
+    number: "01",
+    title: "AI review",
+    summary: "Summary, scores, blockers",
+    body: "OpenAI reviews the invoice packet and separates missing proof from non-blocking warnings.",
+    icon: BrainCircuit,
+  },
+  {
+    number: "02",
+    title: "Wallet check",
+    summary: "Recipient and network readiness",
+    body: "The wallet address, Arc Testnet context, and vendor ownership questions stay visible before payment.",
+    icon: WalletCards,
+  },
+  {
+    number: "03",
+    title: "USDC settlement",
+    summary: "Connected wallet payment flow",
+    body: "Approved invoices can move into a wallet-signed testnet USDC transfer without hiding the review state.",
+    icon: Banknote,
+  },
+  {
+    number: "04",
+    title: "Registry receipt",
+    summary: "On-chain payment anchor",
+    body: "Verified payment receipts can be anchored to the ArcInvoice registry and opened on Arcscan.",
+    icon: DatabaseZap,
+  },
 ];
 
-const cockpitRows = [
-  ["Vendor", "Ledgerline Security"],
-  ["Amount", "300 USDC"],
-  ["Recommendation", "Request info"],
-  ["Wallet check", "EVM format valid"],
+const previewMetrics = [
+  ["Vendor", "Blue Orbit Design Lab"],
+  ["Amount", "42.50 USDC"],
+  ["Network", "Arc Testnet"],
+  ["Decision", "Request info"],
 ];
 
 export default function Home() {
   return (
     <div className="overflow-hidden">
       <section className="relative border-b border-sky-100/80">
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(115deg,rgba(219,234,254,0.9),rgba(255,255,255,0.5)_46%,rgba(186,230,253,0.48))]" />
-        <div className="shell grid min-h-[calc(100vh-4rem)] items-center gap-12 py-14 lg:grid-cols-[0.95fr_1.05fr]">
-          <div>
-            <div className="mb-6 flex items-center gap-3">
-              <span className="relative size-14 overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-sm">
-                <Image
-                  src="/brand/arcinvoice-mark.png"
-                  alt=""
-                  fill
-                  sizes="56px"
-                  className="object-cover"
-                  priority
-                />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-slate-950">ArcInvoice</p>
-                <p className="text-sm text-sky-700">arcinvoiceapp.xyz</p>
-              </div>
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_52%_-10%,rgba(56,189,248,0.22),transparent_35%),linear-gradient(180deg,rgba(255,255,255,0.78),rgba(239,248,255,0.62))]" />
+        <div className="landing-shell grid min-h-[calc(100vh-4rem)] items-center gap-10 py-12 lg:grid-cols-[0.88fr_1.12fr] lg:py-14">
+          <div className="max-w-2xl">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-md border border-sky-200/80 bg-white/82 px-3 py-2 text-sm font-semibold text-sky-700 shadow-[var(--ai-shadow-sm)]">
+              <ShieldCheck size={16} aria-hidden />
+              Built for Arc stablecoin payment operations
             </div>
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/75 px-3 py-2 text-sm font-semibold text-sky-700 shadow-sm">
-              <Sparkles size={16} aria-hidden />
-              AI payment ops for Arc teams
-            </div>
-            <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] tracking-normal text-slate-950 md:text-7xl">
-              Clear every invoice before USDC leaves the wallet.
+
+            <h1
+              aria-label="Review invoices. Verify wallets. Settle in USDC."
+              className="max-w-[34rem] text-[clamp(3.25rem,5.2vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-slate-950"
+            >
+              <span className="block whitespace-nowrap">Review invoices.</span>
+              <span className="block text-sky-700">Verify wallets.</span>
+              <span className="block">Settle in USDC.</span>
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
-              ArcInvoice gives builders a calm review desk for vendor payments:
-              AI-style invoice checks, recipient wallet review, approval decisions,
-              and simulated USDC receipts in one flow.
+
+            <p className="mt-6 max-w-[34rem] text-lg leading-8 text-slate-600">
+              ArcInvoice turns vendor invoices into payment-ready decisions
+              with AI review, wallet checks, Arc Testnet USDC settlement, and
+              verifiable receipt anchoring.
             </p>
+
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/demo"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[linear-gradient(135deg,#1d4ed8_0%,#0284c7_58%,#38bdf8_100%)] px-5 text-sm font-semibold text-white shadow-[0_18px_42px_rgba(2,132,199,0.25)] transition hover:brightness-105"
+                href="/invoices/new"
+                className="group inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[linear-gradient(135deg,#1d4ed8_0%,#0284c7_56%,#38bdf8_100%)] px-5 text-sm font-semibold text-white shadow-[0_18px_42px_rgba(2,132,199,0.25)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-sky-300"
               >
                 Review an invoice
-                <ArrowRight size={18} aria-hidden />
+                <ArrowRight
+                  size={18}
+                  className="transition group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </Link>
               <Link
-                href="/dashboard"
-                className="inline-flex h-11 items-center justify-center rounded-md border border-sky-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-sky-50 hover:text-sky-700"
+                href="/registry"
+                className="inline-flex h-11 items-center justify-center rounded-md border border-sky-200 bg-white/88 px-5 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-sky-50 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-200"
               >
-                Open payment desk
+                View receipt registry
               </Link>
             </div>
-            <div className="mt-8 grid max-w-2xl gap-2 sm:grid-cols-2">
-              {confidenceItems.map((item) => (
-                <div
-                  key={item}
-                  className="flex items-center gap-2 rounded-lg border border-sky-100 bg-white/72 px-3 py-2 text-sm text-slate-600 shadow-sm"
+
+            <div className="mt-7 flex max-w-2xl flex-wrap gap-2">
+              {productPills.map((pill) => (
+                <span
+                  key={pill}
+                  className="inline-flex items-center gap-2 rounded-md border border-sky-100 bg-white/78 px-3 py-2 text-sm font-medium text-slate-600 shadow-sm"
                 >
-                  <CheckCircle2 size={16} className="shrink-0 text-sky-500" aria-hidden />
-                  {item}
-                </div>
+                  <CheckCircle2 size={15} className="text-sky-500" aria-hidden />
+                  {pill}
+                </span>
               ))}
             </div>
           </div>
 
-          <InvoiceDeskPreview />
+          <ProductPreview />
         </div>
       </section>
 
-      <section className="shell py-16">
+      <section className="landing-shell py-14 md:py-16">
         <SectionHeader
-          eyebrow="Review desk"
-          title="A finance workflow that feels less like a form and more like a control room."
-          description="The goal is not to automate judgment away. It is to put the right facts in front of the approver before payment settlement."
+          eyebrow="Review checks"
+          title="Turn every invoice into a structured payment decision."
+          description="ArcInvoice separates what is complete, what is risky, what is missing, and what should happen before funds leave the wallet."
         />
         <div className="mt-8 grid gap-5 lg:grid-cols-3">
-          {reviewLenses.map((item) => (
-            <FeatureCard key={item.title} {...item} />
+          {reviewChecks.map((check) => (
+            <ReviewCheckCard key={check.title} {...check} />
           ))}
         </div>
       </section>
 
-      <section className="border-y border-sky-100 bg-white/54">
-        <div className="shell grid gap-10 py-16 lg:grid-cols-[0.8fr_1.2fr]">
+      <section className="border-y border-sky-100/80 bg-white/58">
+        <div className="landing-shell grid gap-10 py-14 md:py-16 lg:grid-cols-[0.78fr_1.22fr]">
           <SectionHeader
-            eyebrow="Approval packet"
-            title="One packet for every payment decision."
-            description="Vendor context, requested amount, wallet status, risk notes, missing information, and simulated receipt history stay together."
+            eyebrow="Payment path"
+            title="From invoice intake to a verifiable Arcscan trail."
+            description="Each step can be reviewed independently, so teams understand the payment state before and after settlement."
           />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SignalCard icon={BrainCircuit} label="AI review" value="Recommendation and reasoning" />
-            <SignalCard icon={ShieldCheck} label="Risk posture" value="Low, medium, or high" />
-            <SignalCard icon={Banknote} label="USDC exposure" value="Pending, approved, paid" />
-            <SignalCard icon={ReceiptText} label="Receipt trail" value="Arcscan-ready by design" />
+          <div className="relative grid gap-4 sm:grid-cols-2">
+            <div className="pointer-events-none absolute left-1/2 top-8 hidden h-[calc(100%-4rem)] w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-sky-200 to-transparent lg:block" />
+            <div className="pointer-events-none absolute left-8 top-1/2 hidden h-px w-[calc(100%-4rem)] -translate-y-1/2 bg-gradient-to-r from-transparent via-sky-200 to-transparent lg:block" />
+            {processSteps.map((step) => (
+              <ProcessCard key={step.title} {...step} />
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="shell py-16">
-        <SectionHeader
-          eyebrow="Operating model"
-          title="From vendor ask to payment record."
-          description="A simple approval sequence that can stay mocked today and later connect to Arc Testnet, Circle Wallets, and USDC contracts."
-        />
-        <div className="mt-8 grid gap-4 lg:grid-cols-4">
-          {operatingSteps.map(([number, title, body]) => (
-            <div key={title} className="rounded-xl border border-sky-100 bg-white/78 p-5 shadow-sm">
-              <p className="text-sm font-semibold text-sky-600">{number}</p>
-              <h3 className="mt-4 text-lg font-semibold text-slate-950">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
+      <section className="landing-shell py-14 md:py-16">
+        <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr]">
+          <div className="rounded-lg border border-sky-100 bg-white/84 p-6 shadow-[var(--ai-shadow-md)]">
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-md border border-sky-100 bg-sky-50 text-sky-600">
+                <Gauge size={20} aria-hidden />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-600">
+                  Live dashboard
+                </p>
+                <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-[-0.01em] text-slate-950">
+                  Review activity stays visible as invoices move through the flow.
+                </h2>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+                  The demo state is read from the ArcInvoice API, so the page
+                  reflects submitted invoices, risk events, approved spend, and
+                  payment receipts.
+                </p>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-sky-100 bg-[linear-gradient(180deg,rgba(239,246,255,0.75),rgba(255,255,255,0.88))]">
-        <div className="shell py-16">
-          <SectionHeader
-            eyebrow="Live pulse"
-            title="The demo state updates as reviewers work."
-            description="Metrics are read from the ArcInvoice API, so the landing page reflects submitted invoices, risk events, decisions, and simulated receipts."
-          />
+          </div>
           <LiveMetrics />
         </div>
       </section>
 
-      <section className="shell py-16">
-        <div className="grid gap-8 rounded-2xl border border-sky-100 bg-white/82 p-6 shadow-[0_24px_70px_rgba(14,116,144,0.12)] lg:grid-cols-[0.9fr_1.1fr] lg:p-8">
+      <section className="border-t border-sky-100 bg-white/58">
+        <div className="landing-shell grid gap-8 py-14 md:py-16 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-sky-600">
-              Why this exists
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sky-600">
+              Why it matters
             </p>
-            <h2 className="mt-3 text-3xl font-semibold text-slate-950">
-              Stablecoin payments need a pre-flight checklist.
+            <h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.01em] text-slate-950 md:text-4xl">
+              Stablecoin payments need a review layer before signing.
             </h2>
-            <p className="mt-4 text-sm leading-7 text-slate-600">
-              Teams should not approve vendor USDC payments from scattered chat
-              messages, unclear invoices, and pasted wallet addresses. ArcInvoice
-              creates the approval surface that comes before settlement.
+            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600">
+              A wallet transfer is easy to sign and hard to undo. ArcInvoice
+              keeps invoice facts, AI recommendations, wallet risk, payment
+              transactions, and registry anchors together in one inspectable
+              payment record.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Proof icon={Gauge} text="Keep payment risk visible before money moves." />
-            <Proof icon={WalletCards} text="Verify recipient wallets before payment approval." />
-            <Proof icon={Layers3} text="Separate mock mode from future Arc/Circle integration." />
-            <Proof icon={Clock3} text="Make recent decisions and receipt history easy to scan." />
+            <ProofPoint icon={CircleAlert} text="Surface blockers before a payer signs." />
+            <ProofPoint icon={WalletCards} text="Keep recipient wallet context attached." />
+            <ProofPoint icon={ReceiptText} text="Connect payment txs to receipt anchors." />
+            <ProofPoint icon={DatabaseZap} text="Make paid invoices Arcscan-verifiable." />
           </div>
         </div>
       </section>
@@ -208,63 +228,73 @@ export default function Home() {
   );
 }
 
-function InvoiceDeskPreview() {
+function ProductPreview() {
   return (
     <div className="relative">
-      <div className="absolute -left-8 top-10 h-44 w-44 rounded-full bg-sky-300/32 blur-3xl" />
-      <div className="absolute -right-8 bottom-6 h-56 w-56 rounded-full bg-blue-400/20 blur-3xl" />
-      <div className="relative rounded-3xl border border-white/80 bg-white/72 p-4 shadow-[0_28px_80px_rgba(14,116,144,0.18)] backdrop-blur">
-        <div className="mb-4 overflow-hidden rounded-2xl border border-sky-100 bg-white">
+      <div className="absolute inset-x-6 -top-8 -z-10 h-24 rounded-lg bg-gradient-to-r from-sky-200/50 via-blue-200/40 to-cyan-100/50 blur-2xl" />
+      <div className="rounded-lg border border-white/90 bg-white/74 p-3 shadow-[var(--ai-shadow-lg)] backdrop-blur">
+        <div className="overflow-hidden rounded-md border border-sky-100 bg-white">
           <Image
             src="/brand/arcinvoice-wide.png"
-            alt="ArcInvoice"
+            alt="ArcInvoice payment review preview"
             width={2048}
             height={680}
             className="h-auto w-full"
             priority
           />
         </div>
-        <div className="rounded-2xl border border-sky-100 bg-[linear-gradient(160deg,#ffffff_0%,#eff8ff_55%,#dff3ff_100%)] p-5">
-          <div className="flex items-start justify-between gap-4 border-b border-sky-100 pb-5">
+
+        <div className="mt-3 rounded-md border border-sky-100 bg-[linear-gradient(180deg,#ffffff_0%,#f4fbff_100%)]">
+          <div className="flex flex-col gap-4 border-b border-sky-100 p-5 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-sky-600">Invoice clearance packet</p>
-              <h2 className="mt-1 text-2xl font-semibold text-slate-950">
-                Smart contract audit notes
+              <p className="flex items-center gap-2 text-sm font-semibold text-sky-700">
+                <Sparkles size={16} aria-hidden />
+                AI review packet
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-slate-950">
+                Landing page delivery invoice
               </h2>
             </div>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-700">
-              Needs info
+            <span className="inline-flex w-fit items-center rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-700">
+              Request info
             </span>
           </div>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {cockpitRows.map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-sky-100 bg-white/78 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  {label}
-                </p>
-                <p className="mt-2 font-semibold text-slate-950">{value}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-5 rounded-xl border border-sky-100 bg-white/78 p-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-semibold text-slate-950">Reviewer summary</p>
-              <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
-                76% confidence
-              </span>
+          <div className="p-5">
+            <div className="grid gap-3 sm:grid-cols-4">
+              {previewMetrics.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="min-w-0 rounded-md border border-sky-100 bg-white/82 p-3 shadow-sm"
+                >
+                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                    {label}
+                  </p>
+                  <p className="break-anywhere mt-2 text-sm font-semibold text-slate-950">
+                    {value}
+                  </p>
+                </div>
+              ))}
             </div>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              Wallet format is valid, but the invoice needs a final report link
-              before a 300 USDC payment should be approved.
-            </p>
-          </div>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <ActionPill label="Request info" tone="blue" />
-            <ActionPill label="Approve" tone="green" />
-            <ActionPill label="Reject" tone="slate" />
+            <div className="mt-4 rounded-md border border-sky-100 bg-sky-50/64 p-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm font-semibold text-slate-950">Reviewer summary</p>
+                <span className="w-fit rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-sky-700">
+                  82% confidence
+                </span>
+              </div>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                Wallet format and amount are valid. Settlement should wait
+                until delivery evidence and wallet ownership are confirmed.
+              </p>
+            </div>
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              <PreviewAction label="Request proof" tone="blue" />
+              <PreviewAction label="Verify wallet" tone="green" />
+              <PreviewAction label="Anchor receipt" tone="slate" />
+            </div>
           </div>
         </div>
       </div>
@@ -283,16 +313,20 @@ function SectionHeader({
 }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sky-600">{eyebrow}</p>
-      <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-normal text-slate-950">
+      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sky-600">
+        {eyebrow}
+      </p>
+      <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.01em] text-slate-950 md:text-4xl">
         {title}
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{description}</p>
+      <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
+        {description}
+      </p>
     </div>
   );
 }
 
-function FeatureCard({
+function ReviewCheckCard({
   title,
   body,
   icon: Icon,
@@ -302,35 +336,51 @@ function FeatureCard({
   icon: LucideIcon;
 }) {
   return (
-    <div className="rounded-2xl border border-sky-100 bg-white/78 p-6 shadow-sm">
-      <span className="grid size-12 place-items-center rounded-xl border border-sky-100 bg-sky-50 text-sky-600">
+    <div className="group flex min-h-64 flex-col rounded-lg border border-sky-100 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(240,249,255,0.72))] p-6 shadow-[var(--ai-shadow-sm)] transition duration-200 hover:-translate-y-1 hover:border-sky-200 hover:shadow-[var(--ai-shadow-md)]">
+      <span className="grid size-12 place-items-center rounded-md border border-sky-100 bg-white text-sky-600 shadow-sm transition group-hover:border-sky-200 group-hover:bg-sky-50">
         <Icon size={22} aria-hidden />
       </span>
-      <h3 className="mt-5 text-xl font-semibold text-slate-950">{title}</h3>
+      <div className="mt-auto pt-8">
+        <h3 className="text-xl font-semibold tracking-[-0.01em] text-slate-950">
+          {title}
+        </h3>
+        <p className="mt-3 text-sm leading-6 text-slate-600">{body}</p>
+      </div>
+    </div>
+  );
+}
+
+function ProcessCard({
+  number,
+  title,
+  summary,
+  body,
+  icon: Icon,
+}: {
+  number: string;
+  title: string;
+  summary: string;
+  body: string;
+  icon: LucideIcon;
+}) {
+  return (
+    <div className="relative rounded-lg border border-sky-100 bg-white/86 p-5 shadow-[var(--ai-shadow-sm)]">
+      <div className="flex items-start justify-between gap-4">
+        <span className="text-sm font-semibold text-sky-600">{number}</span>
+        <span className="grid size-10 place-items-center rounded-md border border-sky-100 bg-sky-50 text-sky-600">
+          <Icon size={19} aria-hidden />
+        </span>
+      </div>
+      <h3 className="mt-5 text-xl font-semibold tracking-[-0.01em] text-slate-950">
+        {title}
+      </h3>
+      <p className="mt-1 text-sm font-semibold text-sky-700">{summary}</p>
       <p className="mt-3 text-sm leading-6 text-slate-600">{body}</p>
     </div>
   );
 }
 
-function SignalCard({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-sky-100 bg-white/78 p-5 shadow-sm">
-      <Icon className="text-sky-600" size={24} aria-hidden />
-      <p className="mt-4 text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-slate-950">{value}</p>
-    </div>
-  );
-}
-
-function Proof({
+function ProofPoint({
   icon: Icon,
   text,
 }: {
@@ -338,14 +388,22 @@ function Proof({
   text: string;
 }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-sky-100 bg-sky-50/70 p-4">
-      <Icon className="mt-0.5 shrink-0 text-sky-600" size={20} aria-hidden />
-      <p className="text-sm leading-6 text-slate-600">{text}</p>
+    <div className="flex min-h-24 gap-3 rounded-lg border border-sky-100 bg-white/80 p-4 shadow-sm">
+      <span className="grid size-9 shrink-0 place-items-center rounded-md border border-sky-100 bg-sky-50 text-sky-600">
+        <Icon size={18} aria-hidden />
+      </span>
+      <p className="self-center text-sm leading-6 text-slate-600">{text}</p>
     </div>
   );
 }
 
-function ActionPill({ label, tone }: { label: string; tone: "blue" | "green" | "slate" }) {
+function PreviewAction({
+  label,
+  tone,
+}: {
+  label: string;
+  tone: "blue" | "green" | "slate";
+}) {
   const className =
     tone === "blue"
       ? "border-sky-200 bg-sky-50 text-sky-700"
@@ -354,7 +412,7 @@ function ActionPill({ label, tone }: { label: string; tone: "blue" | "green" | "
         : "border-slate-200 bg-slate-50 text-slate-600";
 
   return (
-    <div className={`rounded-xl border px-3 py-2 text-center text-sm font-semibold ${className}`}>
+    <div className={`rounded-md border px-3 py-2 text-center text-sm font-semibold ${className}`}>
       {label}
     </div>
   );

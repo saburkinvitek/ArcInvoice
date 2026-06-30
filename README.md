@@ -36,7 +36,7 @@ Dashboard tracks payment history and vendor risk
 
 1. Open `/` to see the product narrative.
 2. Go to `/invoices/new` and submit a vendor invoice.
-3. Review the generated AI-style assessment on `/invoices/[id]`.
+3. Review the generated OpenAI-backed assessment on `/invoices/[id]`.
 4. ArcInvoice automatically classifies the invoice as approved, needs info, or rejected.
 5. If `NEXT_PUBLIC_USDC_ADDRESS` is configured, connect a wallet and settle AI-approved invoices on Arc Testnet.
 6. Copy the public invoice link from `/invoices/[id]` or open `/pay/[id]` to view the read-only invoice packet.
@@ -150,6 +150,7 @@ After deployment, add the registry address and recorder key to production:
 
 ```bash
 NEXT_PUBLIC_RECEIPT_REGISTRY_ADDRESS=
+NEXT_PUBLIC_RECEIPT_REGISTRY_DEPLOY_TX=
 ARCINVOICE_REGISTRY_RECORDER_PRIVATE_KEY=
 ```
 
@@ -181,6 +182,7 @@ NEXT_PUBLIC_ARC_RPC_URL=https://rpc.testnet.arc.network
 NEXT_PUBLIC_ARC_EXPLORER_URL=https://testnet.arcscan.app
 NEXT_PUBLIC_USDC_ADDRESS=
 NEXT_PUBLIC_RECEIPT_REGISTRY_ADDRESS=
+NEXT_PUBLIC_RECEIPT_REGISTRY_DEPLOY_TX=
 NEXT_PUBLIC_CIRCLE_API_KEY=
 NEXT_PUBLIC_SITE_URL=https://arcinvoiceapp.xyz
 OPENAI_API_KEY=

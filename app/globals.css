@@ -4,6 +4,18 @@
 
 :root {
   color-scheme: light;
+  --ai-bg: #f7fbff;
+  --ai-surface: rgba(255, 255, 255, 0.86);
+  --ai-surface-strong: #ffffff;
+  --ai-border: rgba(125, 211, 252, 0.32);
+  --ai-border-strong: rgba(56, 189, 248, 0.42);
+  --ai-text: #0f172a;
+  --ai-muted: #52647a;
+  --ai-blue: #0f7de8;
+  --ai-blue-deep: #1d4ed8;
+  --ai-shadow-sm: 0 10px 30px rgba(15, 125, 232, 0.08);
+  --ai-shadow-md: 0 24px 70px rgba(14, 116, 144, 0.14);
+  --ai-shadow-lg: 0 32px 100px rgba(14, 116, 144, 0.18);
 }
 
 * {
@@ -13,11 +25,19 @@
 body {
   min-height: 100vh;
   margin: 0;
+  font-family:
+    "Inter", "SF Pro Display", "SF Pro Text", ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background:
-    radial-gradient(circle at 12% 0, rgba(56, 189, 248, 0.28), transparent 30%),
-    radial-gradient(circle at 90% 4%, rgba(59, 130, 246, 0.22), transparent 26%),
-    linear-gradient(180deg, #f7fbff 0%, #eef7ff 44%, #f8fbff 100%);
-  color: #0f172a;
+    linear-gradient(115deg, rgba(219, 234, 254, 0.7), rgba(255, 255, 255, 0.88) 36%, rgba(224, 242, 254, 0.72)),
+    linear-gradient(180deg, var(--ai-bg) 0%, #eef7ff 44%, #fbfdff 100%);
+  color: var(--ai-text);
+  font-feature-settings:
+    "cv02" 1,
+    "cv03" 1,
+    "cv04" 1,
+    "ss01" 1;
+  text-rendering: optimizeLegibility;
 }
 
 a {
@@ -32,4 +52,23 @@ a {
 .shell {
   margin: 0 auto;
   width: min(1280px, calc(100% - 32px));
+}
+
+.landing-shell {
+  margin: 0 auto;
+  width: min(1180px, calc(100% - 32px));
+}
+
+.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.address-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-family:
+    "SF Mono", "Roboto Mono", "Cascadia Code", "Liberation Mono", Menlo,
+    Consolas, monospace;
+  letter-spacing: -0.01em;
 }

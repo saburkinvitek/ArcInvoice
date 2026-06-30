@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, ShieldCheck, WalletCards } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
+import { InvoiceSettlementChecklist } from "@/components/invoices/InvoiceSettlementChecklist";
 import { InvoiceTimeline } from "@/components/invoices/InvoiceTimeline";
 import { RiskBadge } from "@/components/RiskBadge";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -110,14 +111,17 @@ export default async function PublicInvoicePage({
                     <p className="mb-2 text-xs uppercase tracking-[0.18em] text-emerald-700">
                       USDC payment tx
                     </p>
-                    <TxLink txHash={invoice.txHash} />
+                    <TxLink txHash={invoice.txHash} label="Verify payment on Arcscan" />
                   </div>
                   {invoice.receiptRegistryTxHash ? (
                     <div>
                       <p className="mb-2 text-xs uppercase tracking-[0.18em] text-emerald-700">
                         On-chain receipt registry tx
                       </p>
-                      <TxLink txHash={invoice.receiptRegistryTxHash} />
+                      <TxLink
+                        txHash={invoice.receiptRegistryTxHash}
+                        label="Verify registry anchor"
+                      />
                     </div>
                   ) : null}
                 </div>
@@ -134,6 +138,7 @@ export default async function PublicInvoicePage({
 
         <div className="space-y-6">
           <InvoiceTimeline invoice={invoice} />
+          <InvoiceSettlementChecklist invoice={invoice} />
 
           <Card>
             <CardHeader>

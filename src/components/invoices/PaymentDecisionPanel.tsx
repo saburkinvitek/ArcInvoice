@@ -15,6 +15,7 @@ import { erc20Abi, isAddress, parseUnits } from "viem";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { AddressLink } from "@/components/AddressLink";
 import { TxLink } from "@/components/TxLink";
 import { arcConfig } from "@/lib/arc";
 import { settleInvoice, updateInvoiceStatus } from "@/lib/storage";
@@ -284,14 +285,28 @@ export function PaymentDecisionPanel({
               <p className="mb-2 text-xs uppercase tracking-[0.18em] text-slate-500">
                 USDC payment tx
               </p>
-              <TxLink txHash={invoice.txHash} />
+              <TxLink txHash={invoice.txHash} label="Verify payment on Arcscan" />
             </div>
             <div>
               <p className="mb-2 text-xs uppercase tracking-[0.18em] text-slate-500">
                 Receipt registry tx
               </p>
-              <TxLink txHash={invoice.receiptRegistryTxHash} />
+              <TxLink
+                txHash={invoice.receiptRegistryTxHash}
+                label="Verify registry anchor"
+              />
             </div>
+            {invoice.receiptRegistryAddress ? (
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-[0.18em] text-slate-500">
+                  Registry contract
+                </p>
+                <AddressLink
+                  address={invoice.receiptRegistryAddress}
+                  label="Open registry contract"
+                />
+              </div>
+            ) : null}
           </div>
         </div>
       </CardContent>

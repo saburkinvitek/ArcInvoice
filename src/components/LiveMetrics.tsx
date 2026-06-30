@@ -39,10 +39,15 @@ export function LiveMetrics() {
   }, [invoices, receipts]);
 
   return (
-    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {metrics.map(([label, value]) => (
-        <div key={label} className="rounded-lg border border-sky-100 bg-white/82 p-4 shadow-sm">
-          <p className="text-sm text-slate-500">{label}</p>
+        <div
+          key={label}
+          className="min-w-0 rounded-lg border border-sky-100 bg-white/82 p-4 shadow-sm"
+        >
+          <p className="break-anywhere text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+            {label}
+          </p>
           <p className="mt-2 text-2xl font-semibold text-slate-950">{value}</p>
         </div>
       ))}

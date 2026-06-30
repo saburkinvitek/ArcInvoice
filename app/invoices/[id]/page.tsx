@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { InvoiceReview } from "@/components/invoices/InvoiceReview";
+import { InvoiceSettlementChecklist } from "@/components/invoices/InvoiceSettlementChecklist";
 import { InvoiceTimeline } from "@/components/invoices/InvoiceTimeline";
 import { PaymentDecisionPanel } from "@/components/invoices/PaymentDecisionPanel";
 import { PublicInvoiceShare } from "@/components/invoices/PublicInvoiceShare";
@@ -137,6 +138,7 @@ export default function InvoiceDetailsPage() {
 
         <div className="space-y-6">
           <InvoiceTimeline invoice={invoice} />
+          <InvoiceSettlementChecklist invoice={invoice} />
           <WalletCheckCard invoice={invoice} />
           <PaymentDecisionPanel invoice={invoice} onChange={setInvoice} />
         </div>

@@ -52,7 +52,9 @@ export function InvoiceReview({ invoice }: { invoice: Invoice }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        <p className="text-sm leading-6 text-slate-700">{invoice.review.summary}</p>
+        <p className="break-anywhere text-sm leading-6 text-slate-700">
+          {invoice.review.summary}
+        </p>
 
         <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -61,7 +63,7 @@ export function InvoiceReview({ invoice }: { invoice: Invoice }) {
                 <BadgeCheck size={16} className="text-sky-600" aria-hidden />
                 Recommendation: {invoice.recommendation.replace("_", " ")}
               </p>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="break-anywhere mt-2 text-sm leading-6 text-slate-600">
                 {invoice.review.recommendationReason}
               </p>
             </div>
@@ -71,12 +73,12 @@ export function InvoiceReview({ invoice }: { invoice: Invoice }) {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {scoreCards.map((score) => (
-            <div key={score.label} className="rounded-lg border border-sky-100 bg-white p-3">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <div key={score.label} className="min-w-0 rounded-lg border border-sky-100 bg-white p-3">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
                 <Gauge size={13} className="text-sky-600" aria-hidden />
-                {score.label}
+                <span className="break-anywhere">{score.label}</span>
               </p>
               <p className="mt-2 text-lg font-semibold text-slate-950">{score.value}%</p>
               <div className="mt-2 h-1.5 rounded-full bg-slate-100">
@@ -97,13 +99,13 @@ export function InvoiceReview({ invoice }: { invoice: Invoice }) {
           <p className="mt-2 text-sm leading-6 text-slate-600">{settlementInstruction}</p>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 xl:grid-cols-3">
           <ReviewList title="Blockers" items={blockers} icon={ShieldAlert} emptyText="No blocking issues." />
           <ReviewList title="Warnings" items={warnings} icon={AlertTriangle} emptyText="No non-blocking warnings." />
           <ReviewList title="Next actions" items={nextActions} icon={ListChecks} emptyText="No action required." />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 xl:grid-cols-3">
           <ReviewList title="Completeness" items={invoice.review.completenessCheck} icon={CheckCircle2} emptyText="No completeness notes." />
           <ReviewList title="Missing information" items={invoice.review.missingInformation} icon={CircleAlert} emptyText="No missing information." />
           <ReviewList title="Wallet notes" items={invoice.review.walletRiskNotes} icon={BrainCircuit} emptyText="No wallet notes." />
@@ -130,12 +132,12 @@ function ReviewList({
   emptyText: string;
 }) {
   return (
-    <div className="rounded-lg border border-sky-100 bg-white p-4">
+    <div className="min-w-0 rounded-lg border border-sky-100 bg-white p-4">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-950">
         <Icon size={16} className="text-sky-600" aria-hidden />
         {title}
       </h3>
-      <ul className="mt-3 space-y-2 text-sm text-slate-600">
+      <ul className="break-anywhere mt-3 space-y-2 text-sm leading-6 text-slate-600">
         {items.length > 0 ? (
           items.map((item) => <li key={item}>{item}</li>)
         ) : (

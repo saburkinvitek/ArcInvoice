@@ -11,3 +11,7 @@ export const arcConfig = {
 export function buildArcscanTxUrl(txHash: string) {
   return `${arcConfig.explorerUrl.replace(/\/$/, "")}/tx/${txHash}`;
 }
+
+export function buildArcscanAddressUrl(address: string) {
+  return `${arcConfig.explorerUrl.replace(/\/$/, "")}/address/${address}`;
+}

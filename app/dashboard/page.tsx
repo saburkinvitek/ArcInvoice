@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { DashboardStats } from "@/components/dashboard/DashboardStats";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
+import { RegistryOverviewCard } from "@/components/registry/RegistryOverviewCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TxLink } from "@/components/TxLink";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -42,6 +43,10 @@ export default function DashboardPage() {
         .slice(0, 5),
     [invoices],
   );
+  const anchoredReceipts = useMemo(
+    () => receipts.filter((receipt) => receipt.receiptRegistryTxHash).length,
+    [receipts],
+  );
 
   return (
     <div className="shell py-10">
@@ -52,6 +57,10 @@ export default function DashboardPage() {
       />
 
       <DashboardStats invoices={invoices} />
+
+      <div className="mt-6">
+        <RegistryOverviewCard anchoredReceipts={anchoredReceipts} compact />
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
@@ -106,9 +115,12 @@ export default function DashboardPage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <TxLink txHash={receipt.txHash} />
+                      <TxLink txHash={receipt.txHash} label="Verify payment" />
                       {receipt.receiptRegistryTxHash ? (
-                        <TxLink txHash={receipt.receiptRegistryTxHash} />
+                        <TxLink
+                          txHash={receipt.receiptRegistryTxHash}
+                          label="Verify registry"
+                        />
                       ) : null}
                     </div>
                   </div>
