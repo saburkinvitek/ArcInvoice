@@ -93,6 +93,8 @@ export function generateInvoiceReview(input: InvoiceInput): {
 
   const review: InvoiceReview = {
     source: "MOCK_RULES",
+    model: "local-rules",
+    reviewedAt: new Date().toISOString(),
     summary: `${input.vendorName || "This vendor"} requested ${input.amountUSDC || 0} USDC for ${input.serviceDescription || "an unspecified service"}. The demo reviewer checked completeness, wallet format, and payment readiness before Arc settlement.`,
     completenessCheck:
       completenessCheck.length > 0
@@ -104,6 +106,20 @@ export function generateInvoiceReview(input: InvoiceInput): {
       approvalRisks.length > 0
         ? approvalRisks
         : ["No major payment approval risks were detected in mock review."],
+    blockers: buildBlockers(recommendation, missingInformation, walletRiskNotes),
+    warnings:
+      approvalRisks.length > 0
+        ? approvalRisks
+        : ["No blocking warnings were detected by the local fallback rules."],
+    nextActions: buildNextActions(recommendation, hasWalletBlocker, hasMissingCriticalInfo),
+    scores: {
+      completeness: scoreFromIssues(missingInformation.length),
+      wallet: hasWalletBlocker ? 20 : 96,
+      vendor: input.vendorEmail?.trim() ? 84 : 70,
+      settlement: hasWalletBlocker ? 25 : recommendation === "APPROVE" ? 92 : 68,
+      documentation: input.supportingLink?.trim() ? 88 : input.amountUSDC >= 150 ? 52 : 72,
+    },
+    settlementInstruction: buildSettlementInstruction(recommendation, input.network),
     recommendationReason: buildRecommendationReason(recommendation, riskLevel),
     confidenceScore: recommendation === "APPROVE" ? 91 : riskLevel === "HIGH" ? 63 : 76,
   };
@@ -138,4 +154,67 @@ function buildRecommendationReason(
   }
 
   return `Request more information before payment because the review produced a ${riskLevel.toLowerCase()} risk assessment.`;
+}
+
+function buildBlockers(
+  recommendation: InvoiceRecommendation,
+  missingInformation: string[],
+  walletRiskNotes: string[],
+) {
+  if (recommendation === "APPROVE") {
+    return [];
+  }
+
+  return [
+    ...missingInformation,
+    ...walletRiskNotes.filter((note) => note.toLowerCase().includes("missing") || note.toLowerCase().includes("does not match")),
+  ];
+}
+
+function buildNextActions(
+  recommendation: InvoiceRecommendation,
+  hasWalletBlocker: boolean,
+  hasMissingCriticalInfo: boolean,
+) {
+  if (recommendation === "APPROVE") {
+    return [
+      "Confirm the recipient wallet belongs to the vendor before signing.",
+      "Settle only on the selected USDC network.",
+      "Record the verified transaction receipt after payment.",
+    ];
+  }
+
+  const actions = ["Add clearer delivery context or payment evidence."];
+
+  if (hasWalletBlocker) {
+    actions.unshift("Correct or confirm the recipient wallet address.");
+  }
+
+  if (hasMissingCriticalInfo) {
+    actions.push("Resubmit the invoice after missing information is resolved.");
+  }
+
+  return actions;
+}
+
+function buildSettlementInstruction(
+  recommendation: InvoiceRecommendation,
+  network: string,
+) {
+  if (recommendation === "APPROVE") {
+    return `Ready for ${network || "selected network"} USDC settlement after payer wallet confirmation.`;
+  }
+
+  if (recommendation === "REJECT") {
+    return "Do not settle this invoice until the blocker is corrected and the review is rerun.";
+  }
+
+  return "Request the missing information before preparing a USDC transaction.";
+}
+
+function scoreFromIssues(issueCount: number) {
+  if (issueCount <= 0) return 94;
+  if (issueCount === 1) return 76;
+  if (issueCount === 2) return 58;
+  return 40;
 }

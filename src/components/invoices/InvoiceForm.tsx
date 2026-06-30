@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileCheck2 } from "lucide-react";
+import { FileCheck2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/form";
@@ -164,12 +164,38 @@ export function InvoiceForm() {
           </Field>
 
           <Button type="submit" className="w-full sm:w-fit" disabled={isSubmitting}>
-            <FileCheck2 size={18} aria-hidden />
+            {isSubmitting ? (
+              <Loader2 size={18} className="animate-spin" aria-hidden />
+            ) : (
+              <FileCheck2 size={18} aria-hidden />
+            )}
             {isSubmitting ? "Checking invoice..." : "Submit for AI review"}
           </Button>
+
+          {isSubmitting ? (
+            <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4">
+              <p className="text-sm font-semibold text-slate-950">
+                Reviewing invoice with GPT-5.5
+              </p>
+              <div className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-3">
+                <LoadingCheck label="Checking wallet format" />
+                <LoadingCheck label="Assessing payment context" />
+                <LoadingCheck label="Preparing settlement recommendation" />
+              </div>
+            </div>
+          ) : null}
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+function LoadingCheck({ label }: { label: string }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span className="size-2 rounded-full bg-sky-500" aria-hidden />
+      {label}
+    </span>
   );
 }
 

@@ -9,13 +9,28 @@ export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
 
 export type InvoiceRecommendation = "APPROVE" | "REQUEST_INFO" | "REJECT";
 
+export type InvoiceReviewScores = {
+  completeness: number;
+  wallet: number;
+  vendor: number;
+  settlement: number;
+  documentation: number;
+};
+
 export type InvoiceReview = {
   source?: "OPENAI" | "MOCK_RULES";
+  model?: string;
+  reviewedAt?: string;
   summary: string;
   completenessCheck: string[];
   walletRiskNotes: string[];
   missingInformation: string[];
   approvalRisks: string[];
+  blockers?: string[];
+  warnings?: string[];
+  nextActions?: string[];
+  scores?: InvoiceReviewScores;
+  settlementInstruction?: string;
   recommendationReason: string;
   confidenceScore: number;
 };
@@ -74,4 +89,10 @@ export type VendorProfile = {
   riskLevel: RiskLevel;
   paymentHistory: Invoice[];
   lastWalletUsed: string;
+  usualWallet: string;
+  walletCount: number;
+  walletChanged: boolean;
+  firstSeenAt: string;
+  lastInvoiceAt: string;
+  riskTrend: string;
 };

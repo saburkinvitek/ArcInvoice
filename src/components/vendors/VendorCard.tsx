@@ -2,7 +2,7 @@ import { WalletCards } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { RiskBadge } from "@/components/RiskBadge";
 import type { VendorProfile } from "@/lib/types";
-import { formatUSDC, shortAddress } from "@/lib/utils";
+import { formatDate, formatUSDC, shortAddress } from "@/lib/utils";
 
 export function VendorCard({ vendor }: { vendor: VendorProfile }) {
   return (
@@ -33,11 +33,36 @@ export function VendorCard({ vendor }: { vendor: VendorProfile }) {
               {vendor.paymentHistory.length} records
             </p>
           </div>
+          <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-3">
+            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">
+              First seen
+            </p>
+            <p className="mt-1 font-semibold text-slate-950">
+              {formatDate(vendor.firstSeenAt)}
+            </p>
+          </div>
+          <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-3">
+            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">
+              Last invoice
+            </p>
+            <p className="mt-1 font-semibold text-slate-950">
+              {formatDate(vendor.lastInvoiceAt)}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg border border-sky-100 bg-sky-50/60 px-3 py-2 text-sm text-slate-700">
-          <WalletCards size={16} className="text-sky-600" aria-hidden />
-          Last wallet used: {shortAddress(vendor.lastWalletUsed)}
+        <div className="space-y-2 rounded-lg border border-sky-100 bg-sky-50/60 px-3 py-3 text-sm text-slate-700">
+          <p className="flex items-center gap-2 font-semibold text-slate-950">
+            <WalletCards size={16} className="text-sky-600" aria-hidden />
+            Wallet intelligence
+          </p>
+          <p>Last wallet used: {shortAddress(vendor.lastWalletUsed)}</p>
+          <p>Usual wallet: {shortAddress(vendor.usualWallet)}</p>
+          <p>
+            Wallets seen: {vendor.walletCount}
+            {vendor.walletChanged ? " · changed across invoices" : " · stable"}
+          </p>
+          <p>Risk trend: {vendor.riskTrend}</p>
         </div>
       </CardContent>
     </Card>

@@ -221,9 +221,9 @@ export function PaymentDecisionPanel({
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-slate-950">Manual override</p>
+              <p className="text-sm font-semibold text-slate-950">Override AI decision</p>
               <p className="mt-1 text-sm text-slate-600">
-                Admin-only controls for demos, disputes, or correcting an AI decision.
+                Admin-only controls for demos, disputes, or correcting an automated decision.
               </p>
             </div>
             {!isAdmin && adminLoaded ? (
@@ -243,7 +243,7 @@ export function PaymentDecisionPanel({
               disabled={isUpdating || !isAdmin}
             >
               <CheckCircle2 size={18} aria-hidden />
-              Override to approved
+              Mark ready for settlement
             </Button>
             <Button
               variant="secondary"
@@ -252,7 +252,7 @@ export function PaymentDecisionPanel({
               disabled={isUpdating || !isAdmin}
             >
               <HelpCircle size={18} aria-hidden />
-              Override to needs info
+              Request changes
             </Button>
             <Button
               variant="danger"
@@ -261,7 +261,7 @@ export function PaymentDecisionPanel({
               disabled={isUpdating || !isAdmin}
             >
               <XCircle size={18} aria-hidden />
-              Override to rejected
+              Stop settlement
             </Button>
             <Button
               variant="secondary"
@@ -270,7 +270,7 @@ export function PaymentDecisionPanel({
               disabled={isUpdating || !isAdmin}
             >
               <ReceiptText size={18} aria-hidden />
-              Reopen review
+              Reopen AI review
             </Button>
           </div>
         </div>

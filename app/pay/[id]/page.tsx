@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, ShieldCheck, WalletCards } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
+import { InvoiceTimeline } from "@/components/invoices/InvoiceTimeline";
 import { RiskBadge } from "@/components/RiskBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TxLink } from "@/components/TxLink";
@@ -117,6 +118,8 @@ export default async function PublicInvoicePage({
         </Card>
 
         <div className="space-y-6">
+          <InvoiceTimeline invoice={invoice} />
+
           <Card>
             <CardHeader>
               <div className="flex items-center gap-3">
@@ -128,13 +131,26 @@ export default async function PublicInvoicePage({
                     AI settlement decision
                   </h2>
                   <p className="text-sm text-slate-600">
-                    {invoice.review.confidenceScore}% confidence
+                    {invoice.review.confidenceScore}% confidence ·{" "}
+                    {invoice.review.source === "OPENAI"
+                      ? invoice.review.model ?? "OpenAI"
+                      : "rules fallback"}
                   </p>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm leading-6 text-slate-700">{invoice.review.summary}</p>
+              {invoice.review.settlementInstruction ? (
+                <div className="rounded-lg border border-sky-100 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-950">
+                    Settlement instruction
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {invoice.review.settlementInstruction}
+                  </p>
+                </div>
+              ) : null}
               <div className="rounded-lg border border-sky-100 bg-sky-50/60 p-4">
                 <p className="text-sm font-semibold text-slate-950">
                   {invoice.recommendation.replace("_", " ")}
@@ -143,6 +159,16 @@ export default async function PublicInvoicePage({
                   {invoice.review.recommendationReason}
                 </p>
               </div>
+              {invoice.review.nextActions?.length ? (
+                <div className="rounded-lg border border-sky-100 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-950">Next actions</p>
+                  <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                    {invoice.review.nextActions.map((action) => (
+                      <li key={action}>{action}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </CardContent>
           </Card>
 

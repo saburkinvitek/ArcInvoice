@@ -8,6 +8,7 @@ import type {
   InvoiceInput,
   InvoiceRecommendation,
   InvoiceReview,
+  InvoiceReviewScores,
   RiskLevel,
 } from "@/lib/types";
 
@@ -41,6 +42,11 @@ type RawOpenAiReview = {
   walletRiskNotes?: unknown;
   missingInformation?: unknown;
   approvalRisks?: unknown;
+  blockers?: unknown;
+  warnings?: unknown;
+  nextActions?: unknown;
+  scores?: unknown;
+  settlementInstruction?: unknown;
   recommendationReason?: unknown;
   confidenceScore?: unknown;
 };
@@ -69,6 +75,7 @@ async function generateOpenAiInvoiceReview(
   input: InvoiceInput,
   apiKey: string,
 ): Promise<ReviewResult> {
+  const model = process.env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
   const response = await fetch(OPENAI_RESPONSES_URL, {
     method: "POST",
     headers: {
@@ -76,9 +83,9 @@ async function generateOpenAiInvoiceReview(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
+      model,
       instructions:
-        "You are ArcInvoice, a finance operations reviewer for USDC invoice settlement. Review the invoice for completeness, recipient wallet format, payment context, missing information, and settlement readiness. Do not approve invoices with invalid or missing wallet addresses, non-positive amounts, vague service descriptions, or missing critical payment context. Return concise, professional English suitable for a finance dashboard.",
+        "You are ArcInvoice, a stablecoin accounts-payable reviewer for USDC invoice settlement. Review the invoice for completeness, recipient wallet format, vendor identity, payment context, documentation, missing information, and settlement readiness. Do not approve invoices with invalid or missing wallet addresses, non-positive amounts, vague service descriptions, or missing critical payment context. Distinguish blockers from non-blocking warnings. Return concise, professional English suitable for a finance dashboard.",
       input: JSON.stringify({
         vendorName: input.vendorName,
         vendorEmail: input.vendorEmail || null,
@@ -108,6 +115,11 @@ async function generateOpenAiInvoiceReview(
               "walletRiskNotes",
               "missingInformation",
               "approvalRisks",
+              "blockers",
+              "warnings",
+              "nextActions",
+              "scores",
+              "settlementInstruction",
               "recommendationReason",
               "confidenceScore",
             ],
@@ -139,6 +151,72 @@ async function generateOpenAiInvoiceReview(
                 type: "array",
                 items: { type: "string" },
               },
+              blockers: {
+                type: "array",
+                description:
+                  "Issues that must be resolved before settlement. Empty array when the invoice can proceed.",
+                items: { type: "string" },
+              },
+              warnings: {
+                type: "array",
+                description:
+                  "Non-blocking risks or operational cautions that should remain visible to the payer.",
+                items: { type: "string" },
+              },
+              nextActions: {
+                type: "array",
+                description:
+                  "Concrete next steps for the submitter, reviewer, or payer wallet operator.",
+                items: { type: "string" },
+              },
+              scores: {
+                type: "object",
+                additionalProperties: false,
+                required: [
+                  "completeness",
+                  "wallet",
+                  "vendor",
+                  "settlement",
+                  "documentation",
+                ],
+                properties: {
+                  completeness: {
+                    type: "number",
+                    description: "Invoice completeness score from 0 to 100.",
+                    minimum: 0,
+                    maximum: 100,
+                  },
+                  wallet: {
+                    type: "number",
+                    description: "Recipient wallet readiness score from 0 to 100.",
+                    minimum: 0,
+                    maximum: 100,
+                  },
+                  vendor: {
+                    type: "number",
+                    description: "Vendor identity and trust context score from 0 to 100.",
+                    minimum: 0,
+                    maximum: 100,
+                  },
+                  settlement: {
+                    type: "number",
+                    description: "USDC settlement readiness score from 0 to 100.",
+                    minimum: 0,
+                    maximum: 100,
+                  },
+                  documentation: {
+                    type: "number",
+                    description: "Proof of work and invoice evidence score from 0 to 100.",
+                    minimum: 0,
+                    maximum: 100,
+                  },
+                },
+              },
+              settlementInstruction: {
+                type: "string",
+                description:
+                  "One concise instruction that tells the payer whether to settle, request information, or stop.",
+              },
               recommendationReason: {
                 type: "string",
               },
@@ -169,7 +247,7 @@ async function generateOpenAiInvoiceReview(
   }
 
   const parsed = JSON.parse(outputText) as RawOpenAiReview;
-  return normalizeOpenAiReview(parsed, input);
+  return normalizeOpenAiReview(parsed, input, model);
 }
 
 function extractOutputText(payload: OpenAiResponsePayload) {
@@ -191,6 +269,7 @@ function extractOutputText(payload: OpenAiResponsePayload) {
 function normalizeOpenAiReview(
   raw: RawOpenAiReview,
   input: InvoiceInput,
+  model: string,
 ): ReviewResult {
   let riskLevel = isRiskLevel(raw.riskLevel) ? raw.riskLevel : undefined;
   let recommendation = isRecommendation(raw.recommendation)
@@ -207,6 +286,9 @@ function normalizeOpenAiReview(
   const walletRiskNotes = toStringArray(raw.walletRiskNotes);
   const missingInformation = toStringArray(raw.missingInformation);
   const approvalRisks = toStringArray(raw.approvalRisks);
+  const blockers = toStringArray(raw.blockers);
+  const warnings = toStringArray(raw.warnings);
+  const nextActions = toStringArray(raw.nextActions);
 
   if (walletHasBlocker) {
     riskLevel = "HIGH";
@@ -218,10 +300,17 @@ function normalizeOpenAiReview(
         ? "Recipient wallet does not match an EVM address format."
         : "Recipient wallet is missing.",
     );
+    blockers.push(
+      input.recipientWallet.trim()
+        ? "Correct the recipient wallet before settlement."
+        : "Add a recipient wallet before settlement.",
+    );
   }
 
   const review: InvoiceReview = {
     source: "OPENAI",
+    model,
+    reviewedAt: new Date().toISOString(),
     summary: raw.summary,
     completenessCheck: withFallback(
       toStringArray(raw.completenessCheck),
@@ -233,6 +322,19 @@ function normalizeOpenAiReview(
     ),
     missingInformation,
     approvalRisks: withFallback(approvalRisks, "No major approval risks were found."),
+    blockers: recommendation === "APPROVE" ? blockers : withFallback(blockers, "Resolve the requested information before settlement."),
+    warnings: withFallback(warnings, "Verify vendor wallet ownership before signing."),
+    nextActions: withFallback(
+      nextActions,
+      recommendation === "APPROVE"
+        ? "Confirm wallet ownership, then settle on the selected USDC network."
+        : "Collect the missing context and rerun the invoice review.",
+    ),
+    scores: normalizeScores(raw.scores, recommendation, walletHasBlocker),
+    settlementInstruction:
+      typeof raw.settlementInstruction === "string"
+        ? raw.settlementInstruction
+        : buildDefaultSettlementInstruction(recommendation, input.network),
     recommendationReason:
       typeof raw.recommendationReason === "string"
         ? raw.recommendationReason
@@ -263,6 +365,50 @@ function normalizeConfidence(value: unknown) {
   }
 
   return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function normalizeScores(
+  value: unknown,
+  recommendation: InvoiceRecommendation,
+  walletHasBlocker: boolean,
+): InvoiceReviewScores {
+  const record = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  const defaultScore = recommendation === "APPROVE" ? 90 : recommendation === "REJECT" ? 35 : 68;
+
+  return {
+    completeness: normalizeScore(record.completeness, defaultScore),
+    wallet: walletHasBlocker ? 20 : normalizeScore(record.wallet, defaultScore),
+    vendor: normalizeScore(record.vendor, recommendation === "APPROVE" ? 82 : 62),
+    settlement: normalizeScore(record.settlement, defaultScore),
+    documentation: normalizeScore(record.documentation, recommendation === "APPROVE" ? 84 : 58),
+  };
+}
+
+function normalizeScore(value: unknown, fallback: number) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return fallback;
+  }
+
+  if (value > 0 && value <= 1) {
+    return Math.round(value * 100);
+  }
+
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function buildDefaultSettlementInstruction(
+  recommendation: InvoiceRecommendation,
+  network: string,
+) {
+  if (recommendation === "APPROVE") {
+    return `Ready for ${network || "selected network"} USDC settlement after payer wallet confirmation.`;
+  }
+
+  if (recommendation === "REJECT") {
+    return "Do not settle this invoice until the blocker is corrected and the review is rerun.";
+  }
+
+  return "Request the missing information before preparing a USDC transaction.";
 }
 
 function isRiskLevel(value: unknown): value is RiskLevel {

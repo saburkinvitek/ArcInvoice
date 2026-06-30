@@ -33,7 +33,7 @@ export default function VendorsPage() {
       <PageHeader
         eyebrow="Vendors"
         title="Vendor risk and payment history"
-        description="Summarize reviewed vendors, total invoices, total paid USDC, risk level, payment history, and last wallet used."
+        description="Summarize reviewed vendors, total paid USDC, wallet changes, first-seen history, and AI risk trend."
         actions={
           <Link href="/invoices/new" className={linkButtonClassName("primary")}>
             <Plus size={18} aria-hidden />
