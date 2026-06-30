@@ -92,7 +92,7 @@ Invoice creation uses `OPENAI_API_KEY` on the server when it is configured. If t
 
 ```bash
 OPENAI_API_KEY=
-OPENAI_MODEL=gpt-4.1-mini
+OPENAI_MODEL=gpt-5.5
 ```
 
 The OpenAI key must stay server-side only. Do not expose it as a `NEXT_PUBLIC_` variable.
@@ -145,7 +145,7 @@ NEXT_PUBLIC_USDC_ADDRESS=
 NEXT_PUBLIC_CIRCLE_API_KEY=
 NEXT_PUBLIC_SITE_URL=https://arcinvoiceapp.xyz
 OPENAI_API_KEY=
-OPENAI_MODEL=gpt-4.1-mini
+OPENAI_MODEL=gpt-5.5
 ARCINVOICE_ADMIN_PASSWORD=
 ARCINVOICE_ADMIN_SECRET=
 ARCINVOICE_DATA_FILE=.data/arcinvoice-db.json

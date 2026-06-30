@@ -12,7 +12,7 @@ import type {
 } from "@/lib/types";
 
 const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
-const DEFAULT_OPENAI_MODEL = "gpt-4.1-mini";
+const DEFAULT_OPENAI_MODEL = "gpt-5.5";
 
 type ReviewResult = {
   riskLevel: RiskLevel;
