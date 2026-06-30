@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalLink, Github, Twitter } from "lucide-react";
 import { DemoActions } from "@/components/DemoActions";
 import { Providers } from "./providers";
 import "./globals.css";
+
+const githubUrl = "https://github.com/saburkinvitek/ArcInvoice";
+const xUrl = "https://x.com/ArcInvoice";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://arcinvoiceapp.xyz"),
@@ -33,6 +37,7 @@ export const metadata: Metadata = {
     title: "ArcInvoice",
     description: "AI invoice review before Arc Testnet USDC settlement.",
     images: ["/brand/arcinvoice-wide.png"],
+    creator: "@ArcInvoice",
   },
 };
 
@@ -85,6 +90,14 @@ export default function RootLayout({
                 ))}
               </div>
               <div className="flex items-center justify-end gap-2">
+                <div className="hidden items-center gap-1 lg:flex">
+                  <SocialIconLink href={githubUrl} label="GitHub repository">
+                    <Github size={17} aria-hidden />
+                  </SocialIconLink>
+                  <SocialIconLink href={xUrl} label="ArcInvoice on X">
+                    <Twitter size={17} aria-hidden />
+                  </SocialIconLink>
+                </div>
                 <DemoActions />
                 <Link
                   href="/invoices/new"
@@ -96,8 +109,59 @@ export default function RootLayout({
             </nav>
           </header>
           <main>{children}</main>
+          <footer className="border-t border-sky-100 bg-white/72">
+            <div className="shell flex flex-col gap-5 py-8 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p className="font-semibold text-slate-900">ArcInvoice</p>
+                <p className="mt-1 max-w-xl leading-6">
+                  OpenAI-backed invoice review, Arc Testnet USDC settlement
+                  checks, and receipt registry anchoring.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <FooterLink href={githubUrl} label="GitHub repo" />
+                <FooterLink href={xUrl} label="X / Twitter" />
+              </div>
+            </div>
+          </footer>
         </Providers>
       </body>
     </html>
+  );
+}
+
+function SocialIconLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      target="_blank"
+      rel="noreferrer"
+      className="grid size-9 place-items-center rounded-md border border-sky-100 bg-white/82 text-slate-500 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-200"
+    >
+      {children}
+    </a>
+  );
+}
+
+function FooterLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex h-10 items-center gap-2 rounded-md border border-sky-100 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-200"
+    >
+      {label}
+      <ExternalLink size={14} aria-hidden />
+    </a>
   );
 }
