@@ -144,6 +144,8 @@ async function generateOpenAiInvoiceReview(
               },
               confidenceScore: {
                 type: "number",
+                description:
+                  "Integer confidence percentage from 0 to 100. Use 90-100 for clear approvals, 60-85 for requests for more information, and below 60 for high uncertainty or rejection.",
                 minimum: 0,
                 maximum: 100,
               },
@@ -254,6 +256,10 @@ function withFallback(items: string[], fallback: string) {
 function normalizeConfidence(value: unknown) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     return 72;
+  }
+
+  if (value > 0 && value <= 1) {
+    return Math.round(value * 100);
   }
 
   return Math.max(0, Math.min(100, Math.round(value)));
