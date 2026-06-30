@@ -10,6 +10,7 @@ export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
 export type InvoiceRecommendation = "APPROVE" | "REQUEST_INFO" | "REJECT";
 
 export type InvoiceReview = {
+  source?: "OPENAI" | "MOCK_RULES";
   summary: string;
   completenessCheck: string[];
   walletRiskNotes: string[];

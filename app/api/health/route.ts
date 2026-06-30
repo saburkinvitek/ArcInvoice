@@ -8,6 +8,7 @@ export async function GET() {
     ok: true,
     service: "arcinvoice",
     mode: process.env.NEXT_PUBLIC_MOCK_MODE === "false" ? "integration" : "mock",
+    reviewMode: process.env.OPENAI_API_KEY ? "openai" : "rules_fallback",
     timestamp: new Date().toISOString(),
   });
 }

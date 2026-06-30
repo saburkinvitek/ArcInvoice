@@ -92,6 +92,7 @@ export function generateInvoiceReview(input: InvoiceInput): {
   }
 
   const review: InvoiceReview = {
+    source: "MOCK_RULES",
     summary: `${input.vendorName || "This vendor"} requested ${input.amountUSDC || 0} USDC for ${input.serviceDescription || "an unspecified service"}. The demo reviewer checked completeness, wallet format, and payment readiness before Arc settlement.`,
     completenessCheck:
       completenessCheck.length > 0

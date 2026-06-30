@@ -64,7 +64,7 @@ Add screenshots after deploying or running the demo locally:
 
 - Next.js App Router for page routing.
 - TypeScript models in `src/lib/types.ts`.
-- Mock AI review logic in `src/lib/mockReview.ts`.
+- OpenAI-backed server review in `src/lib/openaiReview.ts`, with deterministic fallback rules in `src/lib/mockReview.ts`.
 - API-backed persistence through Next route handlers in `app/api`.
 - SQLite-backed VPS storage through `src/lib/serverDb.ts`, controlled by `ARCINVOICE_SQLITE_FILE`.
 - One-time migration from the legacy JSON file configured by `ARCINVOICE_DATA_FILE`.
@@ -85,6 +85,17 @@ Mock mode is controlled by:
 ```bash
 NEXT_PUBLIC_MOCK_MODE=true
 ```
+
+## OpenAI Review
+
+Invoice creation uses `OPENAI_API_KEY` on the server when it is configured. If the key is missing, the OpenAI request fails, or the model returns an invalid response, ArcInvoice falls back to local review rules so invoice submission still works.
+
+```bash
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4.1-mini
+```
+
+The OpenAI key must stay server-side only. Do not expose it as a `NEXT_PUBLIC_` variable.
 
 ## Admin Mode
 
@@ -133,6 +144,8 @@ NEXT_PUBLIC_ARC_EXPLORER_URL=https://testnet.arcscan.app
 NEXT_PUBLIC_USDC_ADDRESS=
 NEXT_PUBLIC_CIRCLE_API_KEY=
 NEXT_PUBLIC_SITE_URL=https://arcinvoiceapp.xyz
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4.1-mini
 ARCINVOICE_ADMIN_PASSWORD=
 ARCINVOICE_ADMIN_SECRET=
 ARCINVOICE_DATA_FILE=.data/arcinvoice-db.json
@@ -148,7 +161,7 @@ HOSTNAME=127.0.0.1
 - `POST /api/admin/session` signs in with `ARCINVOICE_ADMIN_PASSWORD`.
 - `DELETE /api/admin/session` clears the admin session.
 - `GET /api/invoices` lists invoices.
-- `POST /api/invoices` creates an invoice and generates a mock review.
+- `POST /api/invoices` creates an invoice and generates an OpenAI review with rules fallback.
 - `GET /api/invoices/:id` reads one invoice.
 - `PATCH /api/invoices/:id` records wallet settlement for approved invoices only after server-side USDC transfer verification, or updates status as an admin-only manual override.
 - `GET /api/receipts` lists payment receipts.

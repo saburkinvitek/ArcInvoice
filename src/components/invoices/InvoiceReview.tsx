@@ -3,6 +3,11 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { Invoice } from "@/lib/types";
 
 export function InvoiceReview({ invoice }: { invoice: Invoice }) {
+  const reviewSource =
+    invoice.review.source === "OPENAI"
+      ? "OpenAI-backed readiness check for USDC settlement."
+      : "Rules fallback readiness check for USDC settlement.";
+
   const groups = [
     { title: "Completeness", items: invoice.review.completenessCheck, icon: CheckCircle2 },
     { title: "Missing information", items: invoice.review.missingInformation, icon: CircleAlert },
@@ -19,7 +24,7 @@ export function InvoiceReview({ invoice }: { invoice: Invoice }) {
           <div>
             <h2 className="text-xl font-semibold text-slate-950">AI invoice review</h2>
             <p className="text-sm text-slate-600">
-              Automated readiness check for USDC settlement.
+              {reviewSource}
             </p>
           </div>
         </div>

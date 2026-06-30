@@ -1,0 +1,273 @@
+import "server-only";
+
+import {
+  generateInvoiceReview,
+  isValidWalletAddress,
+} from "@/lib/mockReview";
+import type {
+  InvoiceInput,
+  InvoiceRecommendation,
+  InvoiceReview,
+  RiskLevel,
+} from "@/lib/types";
+
+const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
+const DEFAULT_OPENAI_MODEL = "gpt-4.1-mini";
+
+type ReviewResult = {
+  riskLevel: RiskLevel;
+  recommendation: InvoiceRecommendation;
+  review: InvoiceReview;
+};
+
+type OpenAiResponsePayload = {
+  output_text?: unknown;
+  output?: Array<{
+    content?: Array<{
+      type?: string;
+      text?: unknown;
+    }>;
+  }>;
+  error?: {
+    message?: string;
+  };
+};
+
+type RawOpenAiReview = {
+  riskLevel?: unknown;
+  recommendation?: unknown;
+  summary?: unknown;
+  completenessCheck?: unknown;
+  walletRiskNotes?: unknown;
+  missingInformation?: unknown;
+  approvalRisks?: unknown;
+  recommendationReason?: unknown;
+  confidenceScore?: unknown;
+};
+
+export async function generateInvoiceReviewWithFallback(
+  input: InvoiceInput,
+): Promise<ReviewResult> {
+  const apiKey = process.env.OPENAI_API_KEY?.trim();
+
+  if (!apiKey) {
+    return generateInvoiceReview(input);
+  }
+
+  try {
+    return await generateOpenAiInvoiceReview(input, apiKey);
+  } catch (error) {
+    console.warn(
+      "[ArcInvoice] OpenAI review failed; falling back to rules.",
+      error instanceof Error ? error.message : error,
+    );
+    return generateInvoiceReview(input);
+  }
+}
+
+async function generateOpenAiInvoiceReview(
+  input: InvoiceInput,
+  apiKey: string,
+): Promise<ReviewResult> {
+  const response = await fetch(OPENAI_RESPONSES_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
+      instructions:
+        "You are ArcInvoice, a finance operations reviewer for USDC invoice settlement. Review the invoice for completeness, recipient wallet format, payment context, missing information, and settlement readiness. Do not approve invoices with invalid or missing wallet addresses, non-positive amounts, vague service descriptions, or missing critical payment context. Return concise, professional English suitable for a finance dashboard.",
+      input: JSON.stringify({
+        vendorName: input.vendorName,
+        vendorEmail: input.vendorEmail || null,
+        serviceDescription: input.serviceDescription,
+        amountUSDC: input.amountUSDC,
+        recipientWallet: input.recipientWallet,
+        network: input.network,
+        invoiceNote: input.invoiceNote,
+        dueDate: input.dueDate,
+        supportingLink: input.supportingLink || null,
+      }),
+      max_output_tokens: 900,
+      store: false,
+      temperature: 0.2,
+      text: {
+        format: {
+          type: "json_schema",
+          name: "arcinvoice_review",
+          strict: true,
+          schema: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "riskLevel",
+              "recommendation",
+              "summary",
+              "completenessCheck",
+              "walletRiskNotes",
+              "missingInformation",
+              "approvalRisks",
+              "recommendationReason",
+              "confidenceScore",
+            ],
+            properties: {
+              riskLevel: {
+                type: "string",
+                enum: ["LOW", "MEDIUM", "HIGH"],
+              },
+              recommendation: {
+                type: "string",
+                enum: ["APPROVE", "REQUEST_INFO", "REJECT"],
+              },
+              summary: {
+                type: "string",
+              },
+              completenessCheck: {
+                type: "array",
+                items: { type: "string" },
+              },
+              walletRiskNotes: {
+                type: "array",
+                items: { type: "string" },
+              },
+              missingInformation: {
+                type: "array",
+                items: { type: "string" },
+              },
+              approvalRisks: {
+                type: "array",
+                items: { type: "string" },
+              },
+              recommendationReason: {
+                type: "string",
+              },
+              confidenceScore: {
+                type: "number",
+                minimum: 0,
+                maximum: 100,
+              },
+            },
+          },
+        },
+      },
+    }),
+  });
+
+  const payload = (await response.json()) as OpenAiResponsePayload;
+
+  if (!response.ok) {
+    throw new Error(payload.error?.message ?? `OpenAI HTTP ${response.status}`);
+  }
+
+  const outputText = extractOutputText(payload);
+
+  if (!outputText) {
+    throw new Error("OpenAI response did not include output text.");
+  }
+
+  const parsed = JSON.parse(outputText) as RawOpenAiReview;
+  return normalizeOpenAiReview(parsed, input);
+}
+
+function extractOutputText(payload: OpenAiResponsePayload) {
+  if (typeof payload.output_text === "string") {
+    return payload.output_text;
+  }
+
+  for (const item of payload.output ?? []) {
+    for (const content of item.content ?? []) {
+      if (content.type === "output_text" && typeof content.text === "string") {
+        return content.text;
+      }
+    }
+  }
+
+  return undefined;
+}
+
+function normalizeOpenAiReview(
+  raw: RawOpenAiReview,
+  input: InvoiceInput,
+): ReviewResult {
+  let riskLevel = isRiskLevel(raw.riskLevel) ? raw.riskLevel : undefined;
+  let recommendation = isRecommendation(raw.recommendation)
+    ? raw.recommendation
+    : undefined;
+
+  if (!riskLevel || !recommendation || typeof raw.summary !== "string") {
+    throw new Error("OpenAI review did not match the expected schema.");
+  }
+
+  const walletHasBlocker =
+    !input.recipientWallet.trim() || !isValidWalletAddress(input.recipientWallet);
+
+  const walletRiskNotes = toStringArray(raw.walletRiskNotes);
+  const missingInformation = toStringArray(raw.missingInformation);
+  const approvalRisks = toStringArray(raw.approvalRisks);
+
+  if (walletHasBlocker) {
+    riskLevel = "HIGH";
+    if (recommendation === "APPROVE") {
+      recommendation = input.recipientWallet.trim() ? "REQUEST_INFO" : "REJECT";
+    }
+    walletRiskNotes.push(
+      input.recipientWallet.trim()
+        ? "Recipient wallet does not match an EVM address format."
+        : "Recipient wallet is missing.",
+    );
+  }
+
+  const review: InvoiceReview = {
+    source: "OPENAI",
+    summary: raw.summary,
+    completenessCheck: withFallback(
+      toStringArray(raw.completenessCheck),
+      "Invoice completeness was reviewed by OpenAI.",
+    ),
+    walletRiskNotes: withFallback(
+      walletRiskNotes,
+      "Recipient wallet format was checked.",
+    ),
+    missingInformation,
+    approvalRisks: withFallback(approvalRisks, "No major approval risks were found."),
+    recommendationReason:
+      typeof raw.recommendationReason === "string"
+        ? raw.recommendationReason
+        : "OpenAI generated this payment readiness recommendation.",
+    confidenceScore: normalizeConfidence(raw.confidenceScore),
+  };
+
+  return { riskLevel, recommendation, review };
+}
+
+function toStringArray(value: unknown) {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+function withFallback(items: string[], fallback: string) {
+  return items.length > 0 ? items : [fallback];
+}
+
+function normalizeConfidence(value: unknown) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return 72;
+  }
+
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function isRiskLevel(value: unknown): value is RiskLevel {
+  return value === "LOW" || value === "MEDIUM" || value === "HIGH";
+}
+
+function isRecommendation(value: unknown): value is InvoiceRecommendation {
+  return (
+    value === "APPROVE" ||
+    value === "REQUEST_INFO" ||
+    value === "REJECT"
+  );
+}

@@ -4,7 +4,8 @@ import path from "node:path";
 import { buildArcscanTxUrl } from "@/lib/arc";
 import { demoInvoices } from "@/lib/demoData";
 import { createId } from "@/lib/ids";
-import { generateInvoiceReview, getAiDecisionStatus } from "@/lib/mockReview";
+import { getAiDecisionStatus } from "@/lib/mockReview";
+import { generateInvoiceReviewWithFallback } from "@/lib/openaiReview";
 import type {
   Invoice,
   InvoiceInput,
@@ -101,7 +102,8 @@ export async function createInvoiceRecord(input: InvoiceInput) {
   if (!canUseSqlite()) {
     const db = await readJsonDb();
     const now = new Date().toISOString();
-    const { riskLevel, recommendation, review } = generateInvoiceReview(input);
+    const { riskLevel, recommendation, review } =
+      await generateInvoiceReviewWithFallback(input);
     const invoice: Invoice = {
       ...input,
       id: createId("invoice"),
@@ -119,7 +121,8 @@ export async function createInvoiceRecord(input: InvoiceInput) {
   }
 
   const now = new Date().toISOString();
-  const { riskLevel, recommendation, review } = generateInvoiceReview(input);
+  const { riskLevel, recommendation, review } =
+    await generateInvoiceReviewWithFallback(input);
   const invoice: Invoice = {
     ...input,
     id: createId("invoice"),
