@@ -59,18 +59,18 @@ export default async function PublicInvoicePage({
       <div className="mb-8 flex flex-col gap-4 border-b border-sky-100 pb-8 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-sky-600">
-            Public invoice review
+            Public invoice status
           </p>
           <h1 className="max-w-3xl text-3xl font-semibold tracking-normal text-slate-950 md:text-5xl">
             {invoice.vendorName}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600">
-            Shareable payment context for a reviewed USDC invoice. This page is
-            read-only and does not expose decision controls.
+            Shareable status for a submitted USDC invoice. This page shows the AI
+            settlement decision, wallet context, and payment receipt when settled.
           </p>
         </div>
         <Link href={`/invoices/${invoice.id}`} className={linkButtonClassName("secondary")}>
-          Open reviewer view
+          Open full review
         </Link>
       </div>
 
@@ -102,7 +102,7 @@ export default async function PublicInvoicePage({
             {invoice.txHash ? (
               <div className="rounded-lg border border-emerald-100 bg-emerald-50/70 p-4">
                 <p className="mb-3 text-sm font-semibold text-emerald-800">
-                  Settlement receipt
+                    Verified settlement receipt
                 </p>
                 <TxLink txHash={invoice.txHash} />
                 {invoice.payerWallet ? (
@@ -125,7 +125,7 @@ export default async function PublicInvoicePage({
                 </span>
                 <div>
                   <h2 className="text-xl font-semibold text-slate-950">
-                    Review recommendation
+                    AI settlement decision
                   </h2>
                   <p className="text-sm text-slate-600">
                     {invoice.review.confidenceScore}% confidence

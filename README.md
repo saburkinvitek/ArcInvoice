@@ -74,10 +74,11 @@ Add screenshots after deploying or running the demo locally:
 - Modular UI and product components in `src/components`.
 - Styling with Tailwind CSS and shadcn/ui-inspired local primitives.
 - viem/wagmi power injected wallet connect, Arc Testnet network checks, and ERC-20 USDC settlement.
+- Server-side settlement verification checks Arc RPC receipts before marking an invoice paid.
 
 ## Mock Mode
 
-The current production configuration is demo-oriented until `NEXT_PUBLIC_USDC_ADDRESS` is set. ArcInvoice no longer creates fake payment hashes when an invoice is approved. Payment receipts are created from a transaction hash after the settlement flow succeeds.
+ArcInvoice no longer creates fake payment hashes when an invoice is approved. Payment receipts are created only after the server verifies that the submitted transaction hash contains the expected USDC transfer on Arc Testnet.
 
 Mock mode is controlled by:
 
@@ -149,7 +150,7 @@ HOSTNAME=127.0.0.1
 - `GET /api/invoices` lists invoices.
 - `POST /api/invoices` creates an invoice and generates a mock review.
 - `GET /api/invoices/:id` reads one invoice.
-- `PATCH /api/invoices/:id` records wallet settlement for approved invoices, or updates status as an admin-only manual override.
+- `PATCH /api/invoices/:id` records wallet settlement for approved invoices only after server-side USDC transfer verification, or updates status as an admin-only manual override.
 - `GET /api/receipts` lists payment receipts.
 - `GET /api/vendors` lists aggregated vendor risk profiles.
 

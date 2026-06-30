@@ -8,7 +8,7 @@ const reviewChecks = [
   "USDC network",
   "Payment context",
   "Missing information",
-  "Approval recommendation",
+  "AI settlement decision",
 ];
 
 export default function NewInvoicePage() {
@@ -16,8 +16,8 @@ export default function NewInvoicePage() {
     <div className="shell py-10">
       <PageHeader
         eyebrow="Submit invoice"
-        title="Review an invoice before USDC settlement"
-        description="Enter invoice details, recipient wallet, and payment context. ArcInvoice checks missing information, wallet risk, and approval readiness before settlement."
+        title="Submit an invoice for AI settlement review"
+        description="Enter delivery details, recipient wallet, and payment context. ArcInvoice automatically checks readiness and tells you whether the invoice is approved for USDC settlement, needs more information, or should be rejected."
         actions={
           <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700">
             Demo mode &mdash; no real funds moved

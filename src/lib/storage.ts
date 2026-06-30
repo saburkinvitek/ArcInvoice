@@ -72,7 +72,7 @@ export async function updateInvoiceStatus(id: string, status: InvoiceStatus) {
       if (response.status === 401 || response.status === 503) {
         throw new ProtectedActionError("Admin login required.");
       }
-      throw new Error("Failed to update invoice.");
+      throw new Error(await readApiError(response, "Failed to update invoice."));
     }
     const data = await response.json() as { invoice: Invoice };
     saveLocalInvoices(
@@ -116,7 +116,7 @@ export async function settleInvoice(
       if (response.status === 401 || response.status === 503) {
         throw new ProtectedActionError("Admin login required.");
       }
-      throw new Error("Failed to settle invoice.");
+      throw new Error(await readApiError(response, "Failed to settle invoice."));
     }
     const data = await response.json() as { invoice: Invoice };
     saveLocalInvoices(
@@ -258,6 +258,15 @@ function loadLocalReceipts() {
 function saveLocalReceipts(receipts: PaymentReceipt[]) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(RECEIPTS_KEY, JSON.stringify(receipts));
+}
+
+async function readApiError(response: Response, fallback: string) {
+  try {
+    const data = await response.json() as { error?: string };
+    return data.error ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 function upsertLocalReceipt(invoice: Invoice) {

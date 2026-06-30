@@ -165,7 +165,7 @@ export function InvoiceForm() {
 
           <Button type="submit" className="w-full sm:w-fit" disabled={isSubmitting}>
             <FileCheck2 size={18} aria-hidden />
-            {isSubmitting ? "Generating review..." : "Generate payment review"}
+            {isSubmitting ? "Checking invoice..." : "Submit for AI review"}
           </Button>
         </form>
       </CardContent>

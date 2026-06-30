@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminAuth";
 import { getInvoice, updateInvoiceRecord } from "@/lib/serverDb";
+import { verifyUsdcSettlement } from "@/lib/settlementVerifier";
 import type { InvoiceStatus } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -78,6 +79,16 @@ export async function PATCH(
         { error: "Invoice is not approved for settlement." },
         { status: 409 },
       );
+    }
+
+    const verification = await verifyUsdcSettlement({
+      invoice: currentInvoice,
+      txHash: txHash as string,
+      payerWallet: payerWallet as string,
+    });
+
+    if (!verification.ok) {
+      return NextResponse.json({ error: verification.reason }, { status: 409 });
     }
   }
 

@@ -185,7 +185,8 @@ export function PaymentDecisionPanel({
               <p className="text-sm font-semibold text-slate-950">USDC testnet settlement</p>
               <p className="mt-1 text-sm leading-6 text-slate-600">
                 Available when AI approves the invoice. The connected wallet signs
-                the USDC transfer and ArcInvoice records the transaction hash.
+                the USDC transfer, then ArcInvoice verifies the on-chain transfer
+                before recording a receipt.
               </p>
             </div>
             <Button
@@ -207,6 +208,7 @@ export function PaymentDecisionPanel({
             <CheckItem active={isConnected} label="Wallet connected" />
             <CheckItem active={isArcNetwork} label="Arc Testnet selected" />
             <CheckItem active={hasUsdcContract} label="USDC contract configured" />
+            <CheckItem active={Boolean(invoice.txHash)} label="Verified receipt recorded" />
           </div>
           {settlementMessage ? (
             <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
@@ -345,6 +347,8 @@ function getSettlementErrorMessage(error: unknown) {
     if (message.includes("reverted")) {
       return "USDC transfer reverted on-chain.";
     }
+
+    return error.message;
   }
 
   return "Could not complete USDC settlement.";
