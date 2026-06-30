@@ -94,11 +94,17 @@ export default function Home() {
 
             <h1
               aria-label="Review invoices. Verify wallets. Settle in USDC."
-              className="max-w-[34rem] text-[clamp(3.25rem,5.2vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-slate-950"
+              className="w-full max-w-[34rem] text-[clamp(3.05rem,5vw,4.1rem)] font-semibold leading-[1.03] text-slate-950"
             >
-              <span className="block whitespace-nowrap">Review invoices.</span>
-              <span className="block text-sky-700">Verify wallets.</span>
-              <span className="block">Settle in USDC.</span>
+              <span className="block whitespace-nowrap tracking-[-0.045em] [word-spacing:0.02em]">
+                Review invoices
+              </span>
+              <span className="block whitespace-nowrap tracking-[-0.03em] text-sky-700 [word-spacing:0.04em]">
+                Verify wallets
+              </span>
+              <span className="block whitespace-nowrap tracking-[-0.045em] [word-spacing:0.02em]">
+                Settle in USDC
+              </span>
             </h1>
 
             <p className="mt-6 max-w-[34rem] text-lg leading-8 text-slate-600">
