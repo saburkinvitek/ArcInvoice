@@ -105,7 +105,22 @@ export default async function PublicInvoicePage({
                 <p className="mb-3 text-sm font-semibold text-emerald-800">
                     Verified settlement receipt
                 </p>
-                <TxLink txHash={invoice.txHash} />
+                <div className="space-y-3">
+                  <div>
+                    <p className="mb-2 text-xs uppercase tracking-[0.18em] text-emerald-700">
+                      USDC payment tx
+                    </p>
+                    <TxLink txHash={invoice.txHash} />
+                  </div>
+                  {invoice.receiptRegistryTxHash ? (
+                    <div>
+                      <p className="mb-2 text-xs uppercase tracking-[0.18em] text-emerald-700">
+                        On-chain receipt registry tx
+                      </p>
+                      <TxLink txHash={invoice.receiptRegistryTxHash} />
+                    </div>
+                  ) : null}
+                </div>
                 {invoice.payerWallet ? (
                   <p className="mt-3 text-xs text-emerald-800">
                     Paid by {shortAddress(invoice.payerWallet)}

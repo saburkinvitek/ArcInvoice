@@ -279,7 +279,20 @@ export function PaymentDecisionPanel({
           <p className="mb-3 text-sm font-semibold text-slate-950">
             Arcscan-ready receipts
           </p>
-          <TxLink txHash={invoice.txHash} />
+          <div className="space-y-3">
+            <div>
+              <p className="mb-2 text-xs uppercase tracking-[0.18em] text-slate-500">
+                USDC payment tx
+              </p>
+              <TxLink txHash={invoice.txHash} />
+            </div>
+            <div>
+              <p className="mb-2 text-xs uppercase tracking-[0.18em] text-slate-500">
+                Receipt registry tx
+              </p>
+              <TxLink txHash={invoice.receiptRegistryTxHash} />
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>

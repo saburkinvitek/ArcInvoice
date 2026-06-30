@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminAuth";
+import { recordInvoiceReceiptOnChain } from "@/lib/receiptRegistry";
 import { getInvoice, updateInvoiceRecord } from "@/lib/serverDb";
 import { verifyUsdcSettlement } from "@/lib/settlementVerifier";
 import type { InvoiceStatus } from "@/lib/types";
@@ -61,6 +62,9 @@ export async function PATCH(
     Boolean(txHash) &&
     Boolean(payerWallet) &&
     settlementMode === "ONCHAIN_TESTNET";
+  let receiptRegistryTxHash: string | undefined;
+  let receiptRegistryAddress: string | undefined;
+  let receiptRegistryRecordedAt: string | undefined;
 
   if (!isWalletSettlement) {
     const adminError = await requireAdmin();
@@ -90,6 +94,30 @@ export async function PATCH(
     if (!verification.ok) {
       return NextResponse.json({ error: verification.reason }, { status: 409 });
     }
+
+    try {
+      const registryResult = await recordInvoiceReceiptOnChain({
+        invoice: currentInvoice,
+        paymentTxHash: txHash as string,
+        payerWallet: payerWallet as string,
+      });
+
+      if (registryResult.ok) {
+        receiptRegistryTxHash = registryResult.txHash;
+        receiptRegistryAddress = registryResult.registryAddress;
+        receiptRegistryRecordedAt = registryResult.recordedAt;
+      } else {
+        console.info(
+          "[ArcInvoice] Receipt registry skipped.",
+          registryResult.reason,
+        );
+      }
+    } catch (error) {
+      console.warn(
+        "[ArcInvoice] Receipt registry recording failed.",
+        error instanceof Error ? error.message : error,
+      );
+    }
   }
 
   const invoice = await updateInvoiceRecord(id, {
@@ -97,6 +125,9 @@ export async function PATCH(
     txHash,
     payerWallet,
     settlementMode,
+    receiptRegistryTxHash,
+    receiptRegistryAddress,
+    receiptRegistryRecordedAt,
   });
 
   if (!invoice) {

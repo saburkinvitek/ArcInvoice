@@ -75,6 +75,7 @@ Add screenshots after deploying or running the demo locally:
 - Styling with Tailwind CSS and shadcn/ui-inspired local primitives.
 - viem/wagmi power injected wallet connect, Arc Testnet network checks, and ERC-20 USDC settlement.
 - Server-side settlement verification checks Arc RPC receipts before marking an invoice paid.
+- Optional Arc Testnet receipt registry contract anchors verified payment receipts on-chain after server-side settlement verification.
 
 ## Mock Mode
 
@@ -117,6 +118,43 @@ The code is structured so future work can add:
 - Circle Wallets or Circle payment tooling.
 - authenticated team workflows.
 
+## On-chain Receipt Registry
+
+ArcInvoice includes an optional `ArcInvoiceReceiptRegistry` contract. It does not hold funds and is not an escrow. It records a verified receipt anchor after ArcInvoice has already verified the USDC transfer through Arc RPC.
+
+Recorded fields:
+
+- hashed invoice id.
+- payer wallet.
+- vendor wallet.
+- USDC token address.
+- amount.
+- payment transaction hash.
+- AI review hash.
+- recorder address.
+- on-chain timestamp.
+
+Compile the contract:
+
+```bash
+npm run contracts:compile
+```
+
+Deploy to Arc Testnet:
+
+```bash
+ARCINVOICE_DEPLOYER_PRIVATE_KEY=... npm run contracts:deploy:receipt-registry
+```
+
+After deployment, add the registry address and recorder key to production:
+
+```bash
+NEXT_PUBLIC_RECEIPT_REGISTRY_ADDRESS=
+ARCINVOICE_REGISTRY_RECORDER_PRIVATE_KEY=
+```
+
+The recorder key must be authorized by the registry owner. By default, the deployer is authorized. For production, prefer a separate recorder wallet with limited funds and keep the owner wallet offline.
+
 ## Setup
 
 ```bash
@@ -142,10 +180,12 @@ NEXT_PUBLIC_ARC_CHAIN_ID=5042002
 NEXT_PUBLIC_ARC_RPC_URL=https://rpc.testnet.arc.network
 NEXT_PUBLIC_ARC_EXPLORER_URL=https://testnet.arcscan.app
 NEXT_PUBLIC_USDC_ADDRESS=
+NEXT_PUBLIC_RECEIPT_REGISTRY_ADDRESS=
 NEXT_PUBLIC_CIRCLE_API_KEY=
 NEXT_PUBLIC_SITE_URL=https://arcinvoiceapp.xyz
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-5.5
+ARCINVOICE_REGISTRY_RECORDER_PRIVATE_KEY=
 ARCINVOICE_ADMIN_PASSWORD=
 ARCINVOICE_ADMIN_SECRET=
 ARCINVOICE_DATA_FILE=.data/arcinvoice-db.json

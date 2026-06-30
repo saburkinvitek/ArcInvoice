@@ -36,6 +36,9 @@ type InvoiceRecordUpdate = {
   txHash?: string;
   payerWallet?: string;
   settlementMode?: Invoice["settlementMode"];
+  receiptRegistryTxHash?: string;
+  receiptRegistryAddress?: string;
+  receiptRegistryRecordedAt?: string;
 };
 
 type InvoiceRow = {
@@ -57,6 +60,9 @@ type InvoiceRow = {
   payer_wallet: string | null;
   paid_at: string | null;
   settlement_mode: Invoice["settlementMode"] | null;
+  receipt_registry_tx_hash: string | null;
+  receipt_registry_address: string | null;
+  receipt_registry_recorded_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -70,6 +76,9 @@ type ReceiptRow = {
   explorer_url: string;
   payer_wallet: string | null;
   settlement_mode: Invoice["settlementMode"] | null;
+  receipt_registry_tx_hash: string | null;
+  receipt_registry_address: string | null;
+  receipt_registry_recorded_at: string | null;
   created_at: string;
 };
 
@@ -166,6 +175,12 @@ export async function updateInvoiceRecord(
         ? invoice.paidAt ?? now
         : invoice.paidAt,
     settlementMode: nextUpdate.settlementMode ?? invoice.settlementMode,
+    receiptRegistryTxHash:
+      nextUpdate.receiptRegistryTxHash ?? invoice.receiptRegistryTxHash,
+    receiptRegistryAddress:
+      nextUpdate.receiptRegistryAddress ?? invoice.receiptRegistryAddress,
+    receiptRegistryRecordedAt:
+      nextUpdate.receiptRegistryRecordedAt ?? invoice.receiptRegistryRecordedAt,
   };
 
   insertInvoice(db, updatedInvoice);
@@ -180,6 +195,9 @@ export async function updateInvoiceRecord(
       explorerUrl: buildArcscanTxUrl(updatedInvoice.txHash),
       payerWallet: updatedInvoice.payerWallet,
       settlementMode: updatedInvoice.settlementMode,
+      receiptRegistryTxHash: updatedInvoice.receiptRegistryTxHash,
+      receiptRegistryAddress: updatedInvoice.receiptRegistryAddress,
+      receiptRegistryRecordedAt: updatedInvoice.receiptRegistryRecordedAt,
       createdAt: now,
     };
 
@@ -274,6 +292,9 @@ function createSchema(db: SqliteDatabase) {
       payer_wallet TEXT,
       paid_at TEXT,
       settlement_mode TEXT,
+      receipt_registry_tx_hash TEXT,
+      receipt_registry_address TEXT,
+      receipt_registry_recorded_at TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -287,6 +308,9 @@ function createSchema(db: SqliteDatabase) {
       explorer_url TEXT NOT NULL,
       payer_wallet TEXT,
       settlement_mode TEXT,
+      receipt_registry_tx_hash TEXT,
+      receipt_registry_address TEXT,
+      receipt_registry_recorded_at TEXT,
       created_at TEXT NOT NULL,
       FOREIGN KEY(invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
     );
@@ -294,6 +318,13 @@ function createSchema(db: SqliteDatabase) {
     CREATE INDEX IF NOT EXISTS invoices_created_at_idx ON invoices(created_at DESC);
     CREATE INDEX IF NOT EXISTS receipts_created_at_idx ON receipts(created_at DESC);
   `);
+
+  ensureColumn(db, "invoices", "receipt_registry_tx_hash", "TEXT");
+  ensureColumn(db, "invoices", "receipt_registry_address", "TEXT");
+  ensureColumn(db, "invoices", "receipt_registry_recorded_at", "TEXT");
+  ensureColumn(db, "receipts", "receipt_registry_tx_hash", "TEXT");
+  ensureColumn(db, "receipts", "receipt_registry_address", "TEXT");
+  ensureColumn(db, "receipts", "receipt_registry_recorded_at", "TEXT");
 }
 
 function migrateInitialData(db: SqliteDatabase) {
@@ -363,9 +394,12 @@ function insertInvoice(db: SqliteDatabase, invoice: Invoice) {
       payer_wallet,
       paid_at,
       settlement_mode,
+      receipt_registry_tx_hash,
+      receipt_registry_address,
+      receipt_registry_recorded_at,
       created_at,
       updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     invoice.id,
     invoice.vendorName,
@@ -385,6 +419,9 @@ function insertInvoice(db: SqliteDatabase, invoice: Invoice) {
     invoice.payerWallet ?? null,
     invoice.paidAt ?? null,
     invoice.settlementMode ?? null,
+    invoice.receiptRegistryTxHash ?? null,
+    invoice.receiptRegistryAddress ?? null,
+    invoice.receiptRegistryRecordedAt ?? null,
     invoice.createdAt,
     invoice.updatedAt,
   );
@@ -401,8 +438,11 @@ function insertReceipt(db: SqliteDatabase, receipt: PaymentReceipt) {
       explorer_url,
       payer_wallet,
       settlement_mode,
+      receipt_registry_tx_hash,
+      receipt_registry_address,
+      receipt_registry_recorded_at,
       created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     receipt.id,
     receipt.invoiceId,
@@ -412,6 +452,9 @@ function insertReceipt(db: SqliteDatabase, receipt: PaymentReceipt) {
     receipt.explorerUrl,
     receipt.payerWallet ?? null,
     receipt.settlementMode ?? null,
+    receipt.receiptRegistryTxHash ?? null,
+    receipt.receiptRegistryAddress ?? null,
+    receipt.receiptRegistryRecordedAt ?? null,
     receipt.createdAt,
   );
 }
@@ -436,6 +479,9 @@ function rowToInvoice(row: InvoiceRow): Invoice {
     payerWallet: row.payer_wallet ?? undefined,
     paidAt: row.paid_at ?? undefined,
     settlementMode: row.settlement_mode ?? undefined,
+    receiptRegistryTxHash: row.receipt_registry_tx_hash ?? undefined,
+    receiptRegistryAddress: row.receipt_registry_address ?? undefined,
+    receiptRegistryRecordedAt: row.receipt_registry_recorded_at ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -451,8 +497,24 @@ function rowToReceipt(row: ReceiptRow): PaymentReceipt {
     explorerUrl: row.explorer_url,
     payerWallet: row.payer_wallet ?? undefined,
     settlementMode: row.settlement_mode ?? undefined,
+    receiptRegistryTxHash: row.receipt_registry_tx_hash ?? undefined,
+    receiptRegistryAddress: row.receipt_registry_address ?? undefined,
+    receiptRegistryRecordedAt: row.receipt_registry_recorded_at ?? undefined,
     createdAt: row.created_at,
   };
+}
+
+function ensureColumn(
+  db: SqliteDatabase,
+  table: "invoices" | "receipts",
+  column: string,
+  definition: string,
+) {
+  try {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+  } catch {
+    // Existing SQLite files may already have the column.
+  }
 }
 
 function canUseSqlite() {
@@ -496,6 +558,12 @@ async function updateJsonInvoiceRecord(
           ? invoice.paidAt ?? now
           : invoice.paidAt,
       settlementMode: nextUpdate.settlementMode ?? invoice.settlementMode,
+      receiptRegistryTxHash:
+        nextUpdate.receiptRegistryTxHash ?? invoice.receiptRegistryTxHash,
+      receiptRegistryAddress:
+        nextUpdate.receiptRegistryAddress ?? invoice.receiptRegistryAddress,
+      receiptRegistryRecordedAt:
+        nextUpdate.receiptRegistryRecordedAt ?? invoice.receiptRegistryRecordedAt,
     };
 
     updatedInvoice = nextInvoice;
@@ -516,6 +584,9 @@ async function updateJsonInvoiceRecord(
       explorerUrl: buildArcscanTxUrl(updatedInvoice.txHash),
       payerWallet: updatedInvoice.payerWallet,
       settlementMode: updatedInvoice.settlementMode,
+      receiptRegistryTxHash: updatedInvoice.receiptRegistryTxHash,
+      receiptRegistryAddress: updatedInvoice.receiptRegistryAddress,
+      receiptRegistryRecordedAt: updatedInvoice.receiptRegistryRecordedAt,
       createdAt: now,
     };
 

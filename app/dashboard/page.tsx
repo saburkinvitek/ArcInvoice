@@ -105,14 +105,19 @@ export default function DashboardPage() {
                         {formatUSDC(receipt.amountUSDC)} · {formatDate(receipt.createdAt)}
                       </p>
                     </div>
-                    <TxLink txHash={receipt.txHash} />
+                    <div className="flex flex-wrap gap-2">
+                      <TxLink txHash={receipt.txHash} />
+                      {receipt.receiptRegistryTxHash ? (
+                        <TxLink txHash={receipt.receiptRegistryTxHash} />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               ))
             ) : (
               <EmptyState
-                title="No simulated receipts"
-                description="Approve or mark an invoice as paid to generate a fake transaction hash and receipt."
+                title="No verified receipts"
+                description="Settle an approved invoice to create a verified payment receipt."
               />
             )}
           </CardContent>

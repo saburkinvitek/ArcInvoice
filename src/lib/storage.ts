@@ -281,6 +281,9 @@ function upsertLocalReceipt(invoice: Invoice) {
     explorerUrl: buildArcscanTxUrl(invoice.txHash),
     payerWallet: invoice.payerWallet,
     settlementMode: invoice.settlementMode,
+    receiptRegistryTxHash: invoice.receiptRegistryTxHash,
+    receiptRegistryAddress: invoice.receiptRegistryAddress,
+    receiptRegistryRecordedAt: invoice.receiptRegistryRecordedAt,
     createdAt: new Date().toISOString(),
   };
 

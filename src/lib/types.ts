@@ -54,6 +54,9 @@ export type Invoice = {
   payerWallet?: string;
   paidAt?: string;
   settlementMode?: "ONCHAIN_TESTNET" | "MANUAL";
+  receiptRegistryTxHash?: string;
+  receiptRegistryAddress?: string;
+  receiptRegistryRecordedAt?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -79,6 +82,9 @@ export type PaymentReceipt = {
   explorerUrl: string;
   payerWallet?: string;
   settlementMode?: "ONCHAIN_TESTNET" | "MANUAL";
+  receiptRegistryTxHash?: string;
+  receiptRegistryAddress?: string;
+  receiptRegistryRecordedAt?: string;
   createdAt: string;
 };
 
