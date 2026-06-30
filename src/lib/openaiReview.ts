@@ -92,7 +92,6 @@ async function generateOpenAiInvoiceReview(
       }),
       max_output_tokens: 900,
       store: false,
-      temperature: 0.2,
       text: {
         format: {
           type: "json_schema",
